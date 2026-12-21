@@ -1,0 +1,1571 @@
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+**Project Report -- Beneath the Surface**
+
+Student Name: Ewa Barbara Miazga
+
+
+<div style="text-align:center; font-size:1.5em; font-style:italic; margin:1.2em 0 0.3em 0">“Love comes and goes, but the land stays”</div>
+<div style="text-align:right; margin-bottom:1.2em"><a href="https://www.youtube.com/watch?v=O8nME5pUHPo">Official Trailer (2023) -- BreakThru Films</a></div>
+
+<img src="images/overview/final_render.png" alt="My final scene: Jagna in the cottage room, rendered in Nori" style="display:block; width:100%; height:auto">
+
+<div style="text-align:right">*My final render in Nori (1920 × 1880, 1024 spp, denoised).*</div>
+
+# Overview
+
+ID | Feature | Points | Code
+---|---------|--------|-----
+5.1.1 | [Advanced camera effects: depth of field](#tab-depth-of-field) | 5 | `src/perspective.cpp`
+5.3 | [Images as textures](#tab-images-as-textures) | 5 | `src/imagetexture.cpp`
+5.7 | [Intel Open Image Denoise integration](#tab-intel-open-image-denoise) | 5 | `src/aov.cpp`, `BSDF::albedo`, `denoise.py`
+5.8 | [Bump mapping and normal mapping](#tab-bump-and-normal-mapping) | 5 | `src/mesh.cpp`, `src/obj.cpp`, `src/shape.cpp`
+5.19 | [Rendering using the Euler cluster](#tab-rendering-using-the-euler-cluster) | 5 | `src/main.cpp` (`-b`)
+5.20 | [Modeling meshes](#tab-modeling-meshes) | 5 | `scenes/project/SSS_face/`
+30.2.2 | [Subsurface scattering](#tab-subsurface-scattering) (photon beam diffusion) | 30 | `src/pbd.cpp`, `src/subsurface.cpp`, `src/path_sss.cpp`
+**Total** | | **60** |
+
+Each feature has its own tab (click a feature name above or a tab). The **blue tabs** are the graded features of the table above, the **light teal tabs** (Overview, Composing the scene, References) are general. The **grey tabs** are
+extensions that are not graded: I implemented them to make the project look better, because I enjoyed it, to learn more, and to improve the realism of my human asset.
+
+**Extensions (not graded, grey tabs):**
+
+Feature | What I implemented | Code
+--------|--------------------|-----
+[Environment mapping](#tab-environment-mapping) | an emitter for an HDR image of the whole surroundings, importance sampled by its brightness | `src/envmap.cpp`
+[Simplified Principled BSDF](#tab-simplified-principled-bsdf) | a simplified version of Blender's Principled BSDF (diffuse base + GGX specular, metallic, roughness, texture maps) | `src/principled.cpp`
+[Hair BSDF](#tab-hair-bsdf) | the hair scattering model of Marschner et al. with the improvements of Chiang et al. (Blender's Principled Hair) | `src/hair.cpp`, `include/nori/hair.h`
+[Other extensions](#tab-other-extensions) | a mix BSDF with a mask (the eyes), a cornea that lets shadow rays through | `src/mix.cpp`, `src/dielectric.cpp`, `src/scene.cpp`, `src/path_sss.cpp`
+
+# Composing the scene
+
+The scene shows Jagna, the heroine of *Chłopi*, in a peasant cottage of the village of Lipce in the second half of the 19th century. Besides the face, the objects around her
+are chosen to belong to that time and place, following the folk costume and the interiors of central Poland that the film recreates.
+
+**The idea: a duality.** Jagna lives in a village that decides who she has to be: an obedient daughter, who is about to be married off to the rich, much older farmer
+Boryna. The room around her is full of that role: the wedding costume waiting on the wall behind her, the holy picture, the coral necklace and the headscarf of the folk
+costume, the paper cut-outs of village tradition, and the clock in the mirror, counting down to the wedding. But she looks back over her shoulder, and **beneath the surface**
+she dreams of a different life, where she can choose her future for herself and follow her heart. The title has a second meaning in the render itself: light goes beneath the surface of her skin, lips
+and eyes and scatters inside before it comes out (subsurface scattering), which is what makes her face look alive. The objects below are the pieces of this story.
+
+<div style="float:right; clear:both; width:24%; max-width:100%; margin:0.2em 0 0.8em 1.4em; font-size:0.85em; line-height:1.35">
+<img src="images/scene_composition/red_coral_neckless.jpeg" alt="A traditional Polish red coral necklace (korale)" style="display:block; width:100%; height:auto">
+<div style="margin-top:0.35em; font-style:italic; text-align:left">A traditional red coral necklace. Source: <a href="https://www.instagram.com/p/DH3RNWwxafG/">Instagram</a>.</div>
+</div>
+
+**The red coral necklace (*korale*).** Several strands of red coral beads are one of the most recognisable parts of the Polish folk costume. They were expensive, so the number of strands showed the wealth of the family. In the scene the necklace is rendered as polished red coral.
+
+<div style="clear:both"></div>
+
+<div style="float:left; clear:both; width:20%; max-width:100%; margin:0.2em 1.4em 0.8em 0; font-size:0.85em; line-height:1.35">
+<img src="images/scene_composition/head_scarf.png" alt="A woman in Polish folk costume with an embroidered white headscarf and a red coral necklace" style="display:block; width:100%; height:auto">
+<div style="margin-top:0.35em; font-style:italic; text-align:left">Polish folk costume with an embroidered headscarf and a red coral necklace. Photo: strojeludowe.net, from <a href="https://folklorysta.pl/damskie-nakrycia-glowy/">[Folkstar 2018]</a>.</div>
+</div>
+
+**The headscarf (*chusta*).** Headwear belonged to every woman's costume, everyday and festive, and headscarves were worn by girls and married women alike. But the wedding
+changed its meaning: during the *oczepiny*, the ritual at the end of the wedding, the bride's wreath was taken off and she was given the *czepiec*, the cap of a married
+woman. From then on she had to cover her hair under a headscarf or a *czepiec*, a visible sign of her new status <a href="https://folklorysta.pl/damskie-nakrycia-glowy/">[Folkstar 2018]</a>.
+
+<div style="clear:both"></div>
+
+<div style="float:right; clear:both; width:32%; max-width:100%; margin:0.2em 0 0.8em 1.4em; font-size:0.85em; line-height:1.35">
+<img src="images/scene_composition/Chlopi_cutouts.png" alt="Jagna holding one of her paper cut-outs in the film Chłopi (2023)" style="display:block; width:100%; height:auto">
+<div style="margin-top:0.35em; font-style:italic; text-align:left">Jagna with one of her paper cut-outs. A painted frame of <a href="https://www.imdb.com/title/tt10651230/">Chłopi (2023)</a>, BreakThru Films.</div>
+</div>
+
+**The paper cut-outs (*wycinanki*).** The white cut-out rosettes in the window are *wycinanki*, paper cut-outs that peasant families made themselves to decorate the walls,
+the beams and the windows of their cottages. In the film Jagna makes them herself, so I put them in her window.
+The design of the cut-outs in the scene is inspired by traditional Polish *wycinanki* ornaments
+([Mozaika Dzieciom](https://mozaikadzieciom.pl/product/tradycyjne-ozdoby-wycinanki/)).
+
+<div style="clear:both"></div>
+
+**The wedding costume.** On the wall behind her, at the right edge of the frame, hangs an embroidered folk costume in the traditional
+version of a wedding outfit, modelled on the Łowicz bridal costume (*strój łowicki ślubny*,
+[Dom Sztuki Ludowej](https://domsztukiludowej.pl/sklep/stroj-ludowy/komplety-strojow/stroj-lowicki-slubny/)). It refers to the central
+motif of the story: Jagna is married off to Boryna for land. The colourful gown on the wall stands for the wedding, and the girl at the window for what she would rather have.
+
+**The clock in the mirror.** The small mirror on the window sill reflects a grandfather clock that stands behind the viewer, outside
+the frame. The clock is seen only in the mirror: time is passing, and the moment of the wedding, which will change her life, is coming.
+
+**The holy picture.** Above the wedding costume hangs a holy picture in a round wooden frame: the icon of Our Lady of Perpetual Help
+(*Matka Boża Nieustającej Pomocy*), the Virgin holding the Child, with two angels carrying the instruments of the Passion. It is one of
+the best-known images of Mary in Poland, and holy pictures like it were common in peasant cottages. The life of the peasants was deeply intertwined with religion, so a holy picture belongs on the wall of her room.
+
+**The room and the light.** The oil lantern, the painted jug and the plant on the window sill complete the interior. The face is lit by a candle below the frame,
+in front of her, and by the cold winter window behind her, a warm against cold contrast taken from the painted look of the film.
+
+<div style="clear:both"></div>
+
+## Assets
+
+Asset | Source | What I changed
+------|--------|---------------
+Bust (face, skin, headscarf, shirt, coral beads) | generated with [Meshy AI](https://www.meshy.ai/) | heavily reworked in Blender: skin textures, new textures of the headscarf and of the shirt, the eyelash geometry, smoothed eyebrows with new hair
+Hair, eyebrows | my own (Blender hair curves) | --
+Eyes, eyelashes | my own, modelled in Blender following the eye and eyelash tutorials above | --
+Embroidered wedding costume | generated with [Meshy AI](https://www.meshy.ai/) | --
+Paper cut-outs | final design generated with [Meshy AI](https://www.meshy.ai/), inspired by traditional *wycinanki* ([Mozaika Dzieciom](https://mozaikadzieciom.pl/product/tradycyjne-ozdoby-wycinanki/)) | --
+Lace curtain | generated with [Meshy AI](https://www.meshy.ai/) | --
+Holy picture (icon image) | Wikipedia, [Obraz Najświętszej Maryi Panny Nieustającej Pomocy](https://pl.wikipedia.org/wiki/Obraz_Naj%C5%9Bwi%C4%99tszej_Maryi_Panny_Nieustaj%C4%85cej_Pomocy) | --
+Round wooden frame of the holy picture | CGTrader, [Picture Frames PBR Game Ready](https://www.cgtrader.com/free-3d-models/architectural/decoration/picture-frames-pbr-game-ready) (free model, `SM_frame_02`) | --
+Room textures | Poly Haven (CC0): [Clay Plaster](https://polyhaven.com/a/clay_plaster) (back wall), [White Plaster Rough 02](https://polyhaven.com/a/white_plaster_rough_02) (side walls), [Dark Wood](https://polyhaven.com/a/dark_wood) (beams), [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) (window frame and sill), [Old Wooden Floor 02](https://polyhaven.com/a/old_wooden_floor_02) (floor) | colour maps tinted, normal maps at strength 0.6
+Headscarf fabric | Poly Haven, [Rough Linen](https://polyhaven.com/a/rough_linen) (CC0) | only the normal map, repeated over the scarf
+Shirt fabric | Poly Haven, [Cotton Jersey](https://polyhaven.com/a/cotton_jersey) (CC0) | only the height map, baked onto the shirt as a bump map
+Grandfather clock (seen in the mirror) | Poly Haven, [Vintage Grandfather Clock 01](https://polyhaven.com/a/vintage_grandfather_clock_01) (CC0) | --
+Mirror on the window sill | Poly Haven, [Standing Chalkboard 01](https://polyhaven.com/a/standing_chalkboard_01) (CC0) | the board turned into a mirror
+Jug | Poly Haven, [Jug 01](https://polyhaven.com/a/jug_01) (CC0) | --
+Oil lantern | Poly Haven, [Lantern 01](https://polyhaven.com/a/Lantern_01) (CC0) | --
+Winter sky outside the window | Poly Haven, [Pisztyk](https://polyhaven.com/a/pisztyk) HDRI (CC0) | desaturated and tinted (environment map)
+Dried plant | CGTrader, [Collection Plant Vol 174](https://www.cgtrader.com/free-3d-models/plant/flower/collection-plant-vol-174) (free model) | --
+
+# Subsurface scattering
+
+<img src="images/subsurface_scattering/face_diffuse.png" alt="Diffuse" style="width:32%"> <img src="images/subsurface_scattering/face_sss.png" alt="Subsurface, smooth boundary" style="width:32%"> <img src="images/subsurface_scattering/face_sss_rough.png" alt="Subsurface, rough boundary" style="width:32%">
+
+*The same head, lights and colour. Left: diffuse. Middle: subsurface scattering with a smooth boundary. Right: subsurface scattering with a rough boundary.*
+
+## The physical picture
+
+At an ordinary surface, all light that leaves a point $\mathbf{p}$ also arrived at $\mathbf{p}$. The outgoing radiance is the reflection integral that the other integrators of Nori
+(`path_mats`, `path_mis`) evaluate, with the BSDF $f$:
+
+$$
+L_o(\mathbf{p},\omega_o)=\int_{\Omega} f(\mathbf{p},\omega_i,\omega_o)\,L_i(\mathbf{p},\omega_i)\,|\cos\theta_i|\,\mathrm{d}\omega_i .
+$$
+
+In a translucent material such as skin, light does not bounce at the surface: it refracts in, scatters many times, and comes out
+at a *different point* $\mathbf{p}_i \ne \mathbf{p}_o$. The BSDF cannot describe this. The correct object is the **BSSRDF** $S(\mathbf{p}_o,\omega_o,\mathbf{p}_i,\omega_i)$, and the integral
+gets a second, outer integral over the surface:
+
+$$
+L_o(\mathbf{p}_o,\omega_o)=\int_A\int_{\Omega} S(\mathbf{p}_o,\omega_o,\mathbf{p}_i,\omega_i)\,L_i(\mathbf{p}_i,\omega_i)\,|\cos\theta_i|\,\mathrm{d}\omega_i\,\mathrm{d}A(\mathbf{p}_i),
+$$
+
+where $A$ is the surface of the translucent object: all points $\mathbf{p}_i$ where light can enter. In practice only points within a few mean free paths of $\mathbf{p}_o$ contribute, because
+$S$ falls off quickly with the distance.
+
+* **The BSDF as a special case.** The BSDF is the BSSRDF that is zero for every $\mathbf{p}_i\ne\mathbf{p}_o$.
+* **The extra integral.** A path tracer estimates the integral over $A$ by sampling one point $\mathbf{p}_i$ per vertex, and dividing by its
+  density per unit area, in the same way as it samples one direction $\omega_i$ and divides by its density per solid angle. For the face, $A$ is the whole skin of the head.
+
+I use the **separable BSSRDF** as in pbrt (Pharr et al.):
+
+<img src="images/subsurface_scattering/sss_diagram_separable.svg" alt="The separable BSSRDF: exit factor at p_o, radial profile over the distance r, entry factor at p_i" class="img-responsive">
+
+In short: light enters at $\mathbf{p}_i$ (the part $F_r$ is reflected, the rest is weighted by $S_w(\omega_i)$), spreads under the surface by an amount that depends only on the
+distance $r$ ($S_p$, the same in every direction along the surface), and leaves at $\mathbf{p}_o$ towards the camera, reduced by the Fresnel transmission $1-F_r(\cos\theta_o)$. As a formula:
+
+$$
+S(\mathbf{p}_o,\omega_o,\mathbf{p}_i,\omega_i)\;\approx\;\bigl(1-F_r(\cos\theta_o)\bigr)\;S_p(\lVert\mathbf{p}_o-\mathbf{p}_i\rVert)\;S_w(\omega_i),
+$$
+$$
+S_w(\omega_i)=\frac{1-F_r(\cos\theta_i)}{c\,\pi}.
+$$
+
+* $F_r$ is the unpolarised Fresnel reflectance of the (smooth) boundary with relative index of refraction $\eta$. $(1-F_r)$ at both ends is the
+  light that is transmitted into and out of the medium.
+* $S_p$ depends only on the **distance** between entry and exit -- the **radial profile**. I compute it with photon beam diffusion.
+* $S_w$ says **in which directions** light enters at $\mathbf{p}_i$: more light gets in from above than from a grazing angle, exactly in proportion to the Fresnel transmission $1-F_r(\cos\theta_i)$, where $\theta_i$ is the angle between $\omega_i$ and the normal at $\mathbf{p}_i$ (in the same way, $\theta_o$ is measured at $\mathbf{p}_o$).
+  $S_w$ only distributes the light over the directions; *how much* light arrives is already decided by $S_p$. That is why it is divided by the constant $c\,\pi$: it makes
+  $S_w$ integrate to one over the hemisphere (for skin, $\eta=1.4$, $c\approx0.92$; see the details below).
+  In the code $S_w$ is `ExitLobe` in `src/subsurface.cpp` -- the path tracer runs backwards from the camera, so for it this is the point where the path *leaves* the medium.
+  It is sampled like a diffuse surface, with cosine-weighted directions (density $\cos\theta/\pi$), so a sample has the weight $S_w\cos\theta/(\cos\theta/\pi)=(1-F_r)/c$.
+
+<details><summary>Details: the normalisation constant $c$</summary>
+
+$S_w$ must be normalised, so that $\int_{\Omega} S_w(\omega)\cos\theta\,\mathrm{d}\omega = 1$. With the first Fresnel moment
+$\Phi_1(\eta)=\int_0^{1} F_r(\cos\theta;\eta)\cos\theta\,\mathrm{d}\cos\theta$,
+$$
+\int_{\Omega}(1-F_r)\cos\theta\,\mathrm{d}\omega=\pi\,\bigl(1-2\Phi_1(1/\eta)\bigr)=c\,\pi ,\qquad\text{so}\qquad c=1-2\,\Phi_1\!\left(\tfrac1\eta\right).
+$$
+
+</details>
+
+**How the parts fit together.** The path tracer works backwards from the camera: the camera path hits the skin at $\mathbf{p}_o$, the integrator samples a second surface point
+$\mathbf{p}_i$ at a distance $r$ drawn from the radial profile, and next event estimation connects $\mathbf{p}_i$ to the lights. The scattering inside the skin is never simulated; the profile
+$R(r)$ stands in for it. The diagram shows which file does which part; the sections below follow it from left to right.
+
+<img src="images/subsurface_scattering/sss_diagram_transport.svg" alt="Separable BSSRDF: camera path, sampled radius, light at the second point, and the files involved" class="img-responsive">
+
+*The separable BSSRDF in the implementation: `pbd.cpp` computes the profile, `subsurface.cpp` samples a radius and evaluates $S_p$ and the exit lobe, `path_sss.cpp` finds the point on the mesh and weights it.*
+
+## Radial profile: photon beam diffusion (`src/pbd.cpp`)
+
+The profile follows the PBRT book (Pharr, Jakob, Humphreys, 3rd ed., section 15.5: beam diffusion for multiple and single scattering, the tabulation and the
+inversion from a diffuse colour), which implements photon beam diffusion from the paper of Habel, Christensen and Jarosz (2013). The probe-ray sampling of the exit point (in `path_sss`) follows pbrt as well.
+The renderer computes it in C++ (`src/pbd.cpp`).
+
+**Random walk, dipole, photon beam diffusion.** There are three ways to get how much light comes out at distance $r$:
+
+* **Random walk** (`sss_reference.py`): simulate millions of photons that fly, scatter or get absorbed until they leave the surface; their exit points give $R(r)$.
+  Exact, but far too slow for rendering, so I use it only as the ground truth.
+* **Classical dipole** (Jensen et al. 2001): after many scattering events the light *diffuses* like heat. All entering light becomes one point source one mean free path
+  under the surface, plus a negative mirror source above it (together a "dipole"), so that the light vanishes at the boundary. Closed form and fast, but wrong near the entry point.
+* **Photon beam diffusion** (Habel et al. 2013), what I use: the light enters as a *beam*, so a dipole is placed at every depth along it and they are added up (the integral below),
+  with a more accurate diffusion coefficient. It follows the random walk (see the validation figure).
+
+Everything is computed in **optical units**: lengths are measured in mean free paths ($\sigma_t=1$), so the profile depends only on the single scattering albedo
+$\rho=\sigma_s/\sigma_t$ and on $\eta$. A world distance $r$ is converted by $r\,\sigma_t$, and, because
+the profile is per unit area, $S_p(r)=R(r\sigma_t)\,\sigma_t^2$ (see `Subsurface::Sr`).
+
+The profile $R(r)$ is the diffuse exitance at distance $r$ from the point where a unit-power pencil beam enters. Its integral over the plane is the **effective albedo**
+$\rho_\mathrm{eff}=\int_0^\infty 2\pi r\,R(r)\,\mathrm{d}r$, i.e. the fraction of the entering light that comes back out. In my implementation $R=R_\mathrm{MS}+R_\mathrm{SS}$ (multiple + single scattering).
+
+**Which albedo is which.** Several albedos appear in this section:
+
+* the **single-scattering albedo** $\rho=\sigma_s/\sigma_t$: the probability that light *survives one* interaction inside the medium (is scattered, not absorbed). It is the input of the profile.
+* the **effective (diffuse) albedo** $\rho_\mathrm{eff}$: the fraction of the entering light that eventually comes back out, after any number of interactions. It is the colour the material
+  has when seen from far away, and it is much smaller than $\rho$, because the light can be absorbed at each of its many interactions: $\rho=0.95$ gives only $\rho_\mathrm{eff}=0.43$.
+* the **albedo texture** $A$ (`albedo` / `albedo_ref`): a painted colour map. It multiplies the light where it **enters** the skin, at $\mathbf{p}_i$, by $A(\mathbf{p}_i)/A_\mathrm{ref}$, so the colour
+  of the skin becomes $\rho_\mathrm{eff}\,A/A_\mathrm{ref}$. $A_\mathrm{ref}$ is the median colour of the texture, so on average the colour stays $\rho_\mathrm{eff}$ and the texture only adds local variation (freckles, redness, lips).
+
+<details><summary>Details: how the three albedos are related</summary>
+
+Per colour channel, each follows from the previous one:
+
+**1. Material → $\rho$.** The material gives the single-scattering albedo, $\rho=\sigma_s/(\sigma_a+\sigma_s)$.
+
+**2. $\rho$ → $\rho_\mathrm{eff}$.** Photon beam diffusion computes the profile from $\rho$ and $\eta$ alone (in mean free paths), and its total over the surface is the effective albedo:
+$$
+R(r)=R_\mathrm{SS}(r;\rho,\eta)+R_\mathrm{MS}(r;\rho,\eta),\qquad
+\rho_\mathrm{eff}(\rho,\eta)=\int_0^\infty 2\pi r\,R(r)\,\mathrm{d}r=\int_0^\infty 2\pi r\,S_p(r)\,\mathrm{d}r .
+$$
+
+**3. $\rho_\mathrm{eff}$ → colour.** The albedo texture scales the light that enters at $\mathbf{p}_i$. Because $S_w$ integrates to one over the hemisphere, under uniform light the skin sends back
+$$
+\bigl(1-F_r(\cos\theta_o)\bigr)\;\rho_\mathrm{eff}\;\frac{A(\mathbf{p}_i)}{A_\mathrm{ref}} .
+$$
+
+In short: $\;\sigma_a,\sigma_s\;\to\;\rho\;\to\;R_\mathrm{SS}+R_\mathrm{MS}\;\to\;\rho_\mathrm{eff}\;\to\;\times A/A_\mathrm{ref}$.
+
+</details>
+
+<img src="images/subsurface_scattering/sss_diagram_dipole.svg" alt="Photon beam diffusion: real sources along the beam with exponential strength, their virtual sources mirrored about the extrapolated boundary, and the distances d_r and d_v to the exit point" class="img-responsive">
+
+*Photon beam diffusion as a sum of dipoles: real sources (red) along the beam with their strength $\sigma_t e^{-\sigma_t z_r}$ (left), virtual sources (purple) mirrored about the extrapolated boundary, and the distances $d_r$, $d_v$ from a dipole to the exit point. Dots: the sampled depths.*
+
+**Multiple scattering.** The beam of light that enters at $\mathbf{p}_i$ is treated as a line of point sources under the surface. Each real source at depth $z_r$ gets a negative
+mirror image above the surface, and the pair (a *dipole*) gives the light that comes out at distance $r$. The sources are not equally strong: the strength falls off exponentially
+with the depth, as the probability that the first scattering event happens there. Adding the dipoles of all sources along the beam gives $R_\mathrm{MS}(r)$, an integral over the depth.
+A correction factor $\kappa$ of Habel et al. removes the over-estimate of diffusion for sources close to the surface.
+
+<details><summary>Details: the integral $R_\mathrm{MS}$</summary>
+
+The virtual source lies at $z_v=-z_r+2z_e$, and the exit point at distance $r$ has the distances
+$$
+d_r=\sqrt{r^2+z_r^2},\qquad d_v=\sqrt{r^2+z_v^2}
+$$
+to the two sources. With the source strength $\sigma_t e^{-\sigma_t z_r}$,
+$$
+R_\mathrm{MS}(r)=\int_0^\infty \underbrace{\bigl(1-e^{-2\sigma_t(d_r+z_r)}\bigr)}_{\kappa(z_r)}\;\rho^{2}\,\bigl[c_\phi\,\phi_D+c_E\,E_D\bigr](r,z_r)\;\sigma_te^{-\sigma_t z_r}\,\mathrm{d}z_r ,
+$$
+where $\phi_D$ and $E_D$ are the fluence and the irradiance of one dipole (below).
+
+</details>
+
+**Evaluating the integral** (`beamDiffusionMS`). The integral has no closed form, so I estimate it with $N=100$ depths along the beam. They are not chosen uniformly but
+**exponentially**, like the source strength itself: dense near the surface, where most light first scatters, and sparse deeper down, and evenly spread (*stratified*) instead of random.
+In a Monte Carlo estimate every sample is divided by its density; here that density is the source strength, so the two cancel and the estimate is a plain average over the depths.
+
+<details><summary>Details: the depths and the estimate</summary>
+
+Each depth comes from one number $u_i\in(0,1)$:
+$$
+u_i=\frac{i+\tfrac12}{N}\quad(i=0,\dots,N-1),\qquad z_r^{(i)}=-\frac{\ln(1-u_i)}{\sigma_t}.
+$$
+
+* $u_i$ are $N$ evenly spaced numbers, one in the middle of each of $N$ equal intervals of $(0,1)$ (*stratified*: no clumps or gaps, as random numbers would have).
+* $z=-\ln(1-u)/\sigma_t$ is the inverse of the exponential CDF $1-e^{-\sigma_t z}$, so the depths have exactly the density $\sigma_t e^{-\sigma_t z}$ of the sources.
+
+The density cancels with the source strength, and only the rest is averaged:
+$$
+R_\mathrm{MS}(r)\approx\frac1N\sum_{i=0}^{N-1}\kappa\bigl(z_r^{(i)}\bigr)\,\rho^{2}\,\bigl[c_\phi\,\phi_D+c_E\,E_D\bigr]\bigl(r,z_r^{(i)}\bigr).
+$$
+
+</details>
+
+**Fluence, irradiance and exitance.** The diffusion solution describes the light *inside* the medium, just under the surface, by two quantities: the **fluence** $\phi_D$ (how much light
+there is at a point, from all directions together) and the **irradiance** $E_D$ (the net flow of light towards the surface). The camera, however, needs the **exitance**: the light that
+actually crosses the boundary and leaves. In diffusion theory the radiance under the surface is a constant plus a small term along the flow; integrating it over the outgoing directions,
+with the Fresnel transmission $1-F_r$ of the boundary, gives exitance $=c_\phi\,\phi_D+c_E\,E_D$. The two constants $c_\phi$, $c_E$ are the results of these integrals.
+
+<details><summary>Details: the constants and the dipole $\phi_D$, $E_D$</summary>
+
+All my scenes scatter isotropically ($g=0$). The (non-classical) diffusion coefficient and the effective transport coefficient,
+$$
+D=\frac{2\sigma_a+\sigma_s}{3\,\sigma_t^{2}},\qquad \sigma_{tr}=\sqrt{\sigma_a/D},
+$$
+and the position of the extrapolated boundary, together with the two constants that convert fluence and irradiance into exitance,
+$$
+z_e=-\,\frac{2D\,(1+3\Phi_2(\eta))}{1-2\Phi_1(\eta)},\qquad c_\phi=\frac{1-2\Phi_1(\eta)}{4},\qquad c_E=\frac{1-3\Phi_2(\eta)}{2}.
+$$
+($\Phi_1,\Phi_2$ are the first two Fresnel moments; I use the polynomial fits of pbrt -- `fresnelMoment1/2`.) For the distances $d_r$ and $d_v$ the dipole gives
+$$
+\phi_D(r,z_r)=\frac{1}{4\pi D}\left(\frac{e^{-\sigma_{tr}d_r}}{d_r}-\frac{e^{-\sigma_{tr}d_v}}{d_v}\right),
+$$
+$$
+E_D(r,z_r)=\frac{1}{4\pi}\left(\frac{z_r(1+\sigma_{tr}d_r)\,e^{-\sigma_{tr}d_r}}{d_r^3}-\frac{z_v(1+\sigma_{tr}d_v)\,e^{-\sigma_{tr}d_v}}{d_v^3}\right).
+$$
+
+</details>
+
+**Single scattering** is the light that scatters exactly once before leaving, which diffusion cannot describe (it is the part that dominates for small $r$ and low albedo).
+Its integral has no closed form either, so it is estimated in the same way as $R_\mathrm{MS}$, with $N=100$ stratified exponential depths along the beam (`beamDiffusionSS`).
+
+<details><summary>Details: the single-scattering integral $R_\mathrm{SS}$</summary>
+
+$$
+R_\mathrm{SS}(r)=\int_{t_c}^{\infty}\rho\,\frac{e^{-\sigma_t(d+t_c)}}{d^2}\;\frac{1}{4\pi}\,\bigl(1-F_r(-\cos\theta_o)\bigr)\,|\cos\theta_o|\;\sigma_t e^{-\sigma_t(t-t_c)}\,\mathrm{d}t,
+$$
+with $d=\sqrt{r^2+t^2}$, $\cos\theta_o=t/d$ and the critical depth $t_c=r\sqrt{\eta^2-1}$ (shallower scattering events leave the surface beyond the critical angle, so they contribute nothing).
+The phase function (how a scattering event spreads the light over directions) is $1/4\pi$, because my scenes scatter isotropically ($g=0$).
+The depths start at the critical depth, $t_i=t_c-\ln(1-u_i)/\sigma_t$ with the same $u_i$ as above, so their density is the last factor $\sigma_t e^{-\sigma_t(t-t_c)}$ and it cancels:
+$$
+R_\mathrm{SS}(r)\approx\frac1N\sum_{i=0}^{N-1}\rho\,\frac{e^{-\sigma_t(d_i+t_c)}}{4\pi\,d_i^2}\,\bigl(1-F_r(-\mu_i)\bigr)\,|\mu_i|,\qquad d_i=\sqrt{r^2+t_i^2},\quad\mu_i=t_i/d_i .
+$$
+
+</details>
+
+
+**Tabulation and sampling.** Evaluating the two integrals for every shading point would be far too slow, so for each colour channel the profile is tabulated once, when
+the material is created: 1024 radii (first $r=0$, then a geometric progression from $10^{-4}$ to $200$ mean free paths).
+For the *importance sampling* of the exit point I need the density of the radius,
+$$
+p(r)=\frac{2\pi r\,R(r)}{\rho_\mathrm{eff}},\qquad \rho_\mathrm{eff}=\int_0^\infty 2\pi r R(r)\,\mathrm{d}r ,
+$$
+which I store as a piecewise-linear function; its integral (the CDF) is then exactly quadratic in every interval, so the **inverse CDF is exact for the table**.
+Because this density is proportional to the profile, the profile cancels in the weight $S_p/p$ of a sampled radius (`PBDProfile::sampleRadius`); the remaining variance comes from the probe rays and the lighting.
+
+<details><summary>Details: inverting the CDF in one interval</summary>
+
+In the interval $[r_i,r_{i+1}]$, with $s=r-r_i$, width $w$, $p_0=p(r_i)$, $p_1=p(r_{i+1})$ and $a=(p_1-p_0)/(2w)$,
+$$
+P(s)=p_0 s + a s^2 \;=\;u-\mathrm{CDF}(r_i)=:\Delta
+\quad\Longrightarrow\quad
+s=\frac{2\Delta}{p_0+\sqrt{p_0^2+4a\Delta}} .
+$$
+
+</details>
+
+<img src="images/subsurface_scattering/sss_diagram_radius.svg" alt="Radius sampling: a ring of radius r around the point, and the radial density for the three colour channels" class="img-responsive">
+
+*What `sampleRadius` draws. Left: seen from above, a radius $r$ is a whole ring of area $2\pi r\,\mathrm{d}r$ around $\mathbf{p}_o$, and the angle $\varphi$ is uniform on it, which is why
+the density of $r$ carries the factor $2\pi r$. Right: sketch of $p(r)$ for the three channels in world units; red has the smallest $\sigma_t$ and reaches farthest.*
+
+**Validation.**
+
+* *Sampling (chi-squared test, `pbd_chi2test`).* **Question:** does the renderer pick the distance $r$ to the exit point with the right probability, $p(r)=2\pi r\,R(r)/\rho_\mathrm{eff}$?
+  The renderer picks it with `sampleRadius`, which uses the stored table of $R$ (1024 radii) and inverts its CDF; a mistake in the table or in the inversion would make the image wrong without being visible.
+  So I compare, for 60 ranges (bins) of $r$, two numbers. **Observed:** how many of $2\cdot10^6$ radii drawn by `sampleRadius` fall into the bin (blue dots in the figure).
+  **Expected:** how many *should* fall into it, $2\cdot10^6\cdot\int_\text{bin}p(r)\,\mathrm{d}r$, with $R(r)$ computed directly from the formulas ($R_\mathrm{SS}+R_\mathrm{MS}$), without the table (bars).
+  If the sampling is correct, the two differ only by random noise. The $\chi^2$ test from the homework (`warptest`, the same code and the same 1 % level) decides whether the differences are
+  small enough to be noise. It passes for all four albedos $\rho=0.2,0.5,0.8,0.95$.
+* *Model against ground truth (`compare_profiles.py`, `sss_reference.py`).* Before the C++ version, I wrote the same model in Python (`scenes/project/SSS_face/pbd_profile.py`), where it is easy to plot and to compare with a simulation. A Monte Carlo random walk of $2\cdot10^6$ photons in a semi-infinite medium (no diffusion approximation at all) gives the exact
+  profile. The figure shows PBD, the classical dipole and the random walk for $\rho=0.2,0.5,0.8,0.95$. PBD follows the random walk across eight orders of magnitude, while the dipole is
+  wrong at small radii (it is flat there) and, for low albedos, at large radii. The random walk itself was checked against Mitsuba's volumetric path tracer.
+
+<img src="images/subsurface_scattering/sss_chi2.png" alt="Chi-squared test of the radius sampling: expected and observed counts per bin" class="img-responsive">
+
+*Chi-squared test of `sampleRadius` (`validation/plot_chi2.py`): expected radii per bin (bars) and observed (blue dots); the first, wider bar is the bin $[0,0.01]$.*
+
+<img src="images/subsurface_scattering/sss_profiles.png" alt="PBD, dipole and photon random walk profiles" class="img-responsive">
+
+*Radial profiles $R(r)$ for four albedos, $\eta=1.3$, $g=0$. Black dots: Monte Carlo random walk (ground truth); blue: photon beam diffusion (this project); orange: classical dipole.*
+
+## The material and the boundary (`src/subsurface.cpp`)
+
+The `subsurface` BSDF accepts the following parameters (all optional except `sigma_a` and `sigma_s`):
+
+Parameter | Type | Default | Meaning
+----------|------|---------|--------
+`sigma_a` | color | -- (required) | Absorption coefficient $\sigma_a$ per channel and world unit. Larger values make that channel darker.
+`sigma_s` | color | -- (required) | Scattering coefficient $\sigma_s$ per channel and world unit. With `sigma_a` it gives the mean free path $1/\sigma_t$ (how far light travels) and the albedo $\rho=\sigma_s/\sigma_t$ (the colour).
+`scale` | float | 1 | Multiplies `sigma_a` and `sigma_s`: a larger value gives a more opaque material with the same colour.
+`eta` | float | 1.3 | Index of refraction of the medium (skin about 1.4). It sets the Fresnel reflection at the surface.
+`alpha` | float | 0 | Beckmann roughness of the boundary: 0 is a mirror, larger values give a softer highlight (skin about 0.3-0.4).
+`roughness` | texture | none | A roughness map; replaces `alpha`.
+`roughness_scale` | float | 1 | Multiplies the `roughness` texture.
+`albedo` | texture | none | A colour map that tints the light where it enters the skin, by the texel divided by `albedo_ref`.
+`albedo_ref` | color | 1, 1, 1 | The texel colour that means "no tint", normally the median colour of the `albedo` texture.
+`group` | string | none | Materials with the same group exchange light (skin and lips).
+
+**Minimal example.** Only the two coefficients are needed (and the integrator `path_sss`); everything else takes its default
+(`eta` 1.3, `scale` 1, a smooth boundary, no texture):
+```xml
+&lt;scene&gt;
+    &lt;integrator type="path_sss"/&gt;          &lt;!-- the integrator that knows subsurface scattering --&gt;
+    ...
+    &lt;mesh type="obj"&gt;
+        &lt;string name="filename" value="shell.obj"/&gt;
+        &lt;bsdf type="subsurface"&gt;
+            &lt;color name="sigma_a" value="0.17, 0.64, 0.64"/&gt;   &lt;!-- per world unit --&gt;
+            &lt;color name="sigma_s" value="4.83, 4.36, 4.36"/&gt;
+        &lt;/bsdf&gt;
+    &lt;/mesh&gt;
+&lt;/scene&gt;
+```
+
+Each colour channel $c$ gets its own profile, with $\rho_c=\sigma_{s,c}/\sigma_{t,c}$ (`PBDProfile`). Red light has the smallest $\sigma_t$, so it travels farthest
+and gives the shadow edges a soft red glow.
+
+The **boundary** is rough: Beckmann microfacets, as in the homework, but with the Fresnel term of a dielectric and no diffuse part.
+The BSDF handles only the *reflection*; the light that enters is handled by the integrator.
+
+<details><summary>Details: the microfacet reflection and its sampling density</summary>
+
+$$
+f_r(\omega_i,\omega_o)=\frac{F_r(\omega_i\!\cdot\!\mathbf{m})\,D(\mathbf{m})\,G_1(\omega_i,\mathbf{m})\,G_1(\omega_o,\mathbf{m})}{4\cos\theta_i\cos\theta_o},\qquad \mathbf{m}=\frac{\omega_i+\omega_o}{\lVert\omega_i+\omega_o\rVert}.
+$$
+Microfacet normals are sampled with density $D(\mathbf{m})\cos\theta_m$ and the reflected direction $\omega_o=2(\omega_i\!\cdot\!\mathbf{m})\mathbf{m}-\omega_i$ then has the density
+$$
+p(\omega_o)=\frac{D(\mathbf{m})\cos\theta_m}{4\,|\omega_i\!\cdot\!\mathbf{m}|} ,
+$$
+where the denominator is the Jacobian of the reflection about $\mathbf{m}$.
+
+</details>
+
+## Integrator: probe-ray sampling (`src/path_sss.cpp`)
+
+`path_sss` is `path_mis` (BSDF sampling + next event estimation with MIS, Russian roulette) with one new kind of vertex. The unknown is how to **choose the exit point $\mathbf{p}_i$**,
+because it has to lie *on the surface* of the mesh, and the radial profile only tells the distance. I follow the **probe-ray** method as described in pbrt:
+
+1. *Boundary event.* At a hit on a `subsurface` material the path reflects with probability $F_r(\cos\theta_o)$ (mirror or glossy lobe) and otherwise enters the medium. The factors $F_r$ and
+   $1-F_r$ of the BSSRDF cancel with these probabilities, so the throughput of the entering path is unchanged by the choice.
+2. *Distance.* Pick a colour channel $c$ uniformly and a probe axis among the shading frame $\{\mathbf{s},\mathbf{t},\mathbf{n}\}$ with probabilities $\{\tfrac14,\tfrac14,\tfrac12\}$. Draw a radius
+   $r=$ `sampleRadius`$(c,u_1)$ (from the tabulated profile, see *Tabulation and sampling*) and an angle $\varphi=2\pi u_2$, and let $r_\mathrm{max}$ be the largest tabulated radius of that channel.
+3. *The probe.* In the plane perpendicular to the axis, start at distance $r$ from $\mathbf{p}_o$, and shoot a ray along the axis. It is a chord of the sphere of radius $r_\mathrm{max}$ around $\mathbf{p}_o$, with length
+   $\ell=2\sqrt{r_\mathrm{max}^2-r^2}$, so that it covers every surface point that could be at distance $r$ from the axis and not farther than $r_\mathrm{max}$ from $\mathbf{p}_o$.
+4. *Exit point.* Collect **all** intersections of the probe with surfaces that have the same material and choose one of the $n$ hits uniformly. This is $\mathbf{p}_i$.
+5. *Density.* The point could have been produced by *any* channel and *any* axis, so its density $p(\mathbf{p}_i)$ per unit area is the one-sample MIS (balance heuristic) mixture
+   over the three axes and the three channels (formula below).
+6. *Weight.* The path throughput is multiplied by
+   $$
+   w=\frac{S_p(\lVert\mathbf{d}\rVert)\;n}{p(\mathbf{p}_i)}
+   $$
+   (the factor $n$ because the choice among $n$ hits has probability $1/n$). The path then continues from $\mathbf{p}_i$ as at an ordinary surface whose BSDF is the exit lobe $S_w$, with the
+   viewing direction equal to the normal.
+
+<details><summary>Details: the density $p(\mathbf{p}_i)$ of step 5</summary>
+
+With $\mathbf{d}=\mathbf{p}_i-\mathbf{p}_o$ expressed in the frame of $\mathbf{p}_o$, $\mathbf{n}_i$ the normal at $\mathbf{p}_i$ in that frame, and $r_k$ the length of $\mathbf{d}$ without its $k$-th component,
+$$
+p(\mathbf{p}_i)=\sum_{k=0}^{2} q_k\,\lvert \mathbf{n}_i\!\cdot\!\mathbf{a}_k\rvert\;\frac13\sum_{c=0}^{2}p_{\mathrm{area},c}(r_k),\qquad q=\bigl(\tfrac14,\tfrac14,\tfrac12\bigr),\qquad p_{\mathrm{area},c}(r)=\frac{p_c(r\sigma_{t,c})\,\sigma_{t,c}}{2\pi r}.
+$$
+$p_{\mathrm{area},c}$ is the density per unit *area* in the probe plane (the radial density divided by the circumference $2\pi r$); the factor $\lvert\mathbf{n}_i\cdot\mathbf{a}_k\rvert$ converts the density in the
+plane perpendicular to the axis $\mathbf{a}_k$ into a density on the (tilted) surface.
+
+</details>
+
+<img src="images/subsurface_scattering/sss_diagram_probe.svg" alt="Probe rays: a probe along the normal and one along a tangent axis, inside the sphere of radius r_max" class="img-responsive">
+
+*Steps 2-6 on a curved surface (side view). The probe along $\mathbf{n}$ at distance $r$ from $\mathbf{p}_o$ hits the surface at $\mathbf{p}_i$; a probe along a tangent axis such as $\mathbf{s}$
+runs almost parallel to the surface here and is the one that finds walls perpendicular to $\mathbf{n}$. The factor $|\mathbf{n}_i\cdot\mathbf{a}_k|$ in the pdf is zero for an axis
+that lies in the surface, which can never produce that point.*
+
+Using three axes with different probabilities makes the method work on **curved** geometry such as a face: a probe along the normal is good on a flat part, but it would miss a wall that is
+perpendicular to it, which one of the tangent axes can find. The MIS combination keeps the estimator unbiased and avoids the high variance of choosing a single axis.
+
+## Evaluation: a translucent shell (`scenes/project/SSS/`)
+
+To see what subsurface scattering changes in a picture, I render a lambis shell (Poly Haven `lambis_shell_4k`) on a grey floor. It is lit by a point light **behind** it, above and to the left.
+
+**Diffuse against subsurface scattering.** `shell_diffuse.xml` makes the shell a Lambertian surface with albedo $(0.4, 0.2, 0.2)$; `shell_sss.xml` uses the subsurface material with the
+**same diffuse albedo** $\rho_\mathrm{eff}=(0.4,0.2,0.2)$ and a mean free path of 2 mm (`scale` 100, see below). Move the slider:
+
+<div class="twentytwenty-container">
+    <img src="images/subsurface_scattering/shell_diffuse.png" alt="Diffuse" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_nori_fixed.png" alt="Subsurface" class="img-responsive">
+</div>
+
+*Left: diffuse. Right: subsurface scattering with the same diffuse albedo.*
+
+The diffuse shell is dark wherever the lights do not reach it directly, with hard shadow edges. With subsurface scattering the light that hits the back of the shell comes out on the side facing the camera: the shadowed side glows red (red is absorbed least, so it travels farthest), the thin spines and edges are the brightest parts, and the shading is softer.
+
+**Changing the mean free path with `scale`.** The coefficients of the shell were chosen so that it has the diffuse colour $(0.4,0.2,0.2)$ with a mean free path of 0.2 m. The parameter `scale` $k$ multiplies both coefficients, so the mean free path becomes $0.2\,\mathrm{m}/k$
+while the colour stays the same:
+
+<div class="twentytwenty-container">
+    <img src="images/subsurface_scattering/shell_sss_10.png" alt="Mean free path 20 mm" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_nori_fixed.png" alt="Mean free path 2 mm" class="img-responsive">
+</div>
+
+*Left: `scale` 10, mean free path 20 mm. Right: `scale` 100, mean free path 2 mm. Same diffuse colour. At 20 mm the shell looks like wax and the surface detail is washed out;
+at 2 mm the detail is back and only the thin parts and the edges glow.*
+
+**Why `scale` changes the mean free path but not the colour.**
+
+<details><summary>Details: what multiplying both coefficients by $k$ does</summary>
+
+Multiplying $\sigma_a$ and $\sigma_s$ by $k$:
+
+* the mean free path becomes $1/(k\,\sigma_t)=\ell/k$, and the diffusion length $1/\sigma_{tr}=1/\sqrt{3\sigma_a\sigma_t}$ shrinks by the same factor: every distance in the medium is divided by $k$;
+* the single-scattering albedo $\rho=k\sigma_s/(k\sigma_a+k\sigma_s)=\sigma_s/\sigma_t$ does not change, so what happens at each scattering event is the same;
+* the diffuse albedo does not change either. The profile is computed in optical units (distances times $\sigma_t$), $S_p(r)=R(r\,\sigma_t)\,\sigma_t^2$, and its total
+  $$
+  \int_0^\infty 2\pi r\,R(k\sigma_t r)\,(k\sigma_t)^2\,\mathrm{d}r \;=\; \int_0^\infty 2\pi u\,R(u)\,\mathrm{d}u \;=\; \rho_\mathrm{eff}(\rho,\eta) \qquad (u=k\sigma_t r)
+  $$
+  depends only on $\rho$ and $\eta$. A larger $k$ squeezes the same amount of light into a smaller disc around the entry point.
+
+</details>
+
+So `scale` changes only *how far* the light travels, not *how much* of it comes back.
+
+### Comparison with pbrt-v4 (`scenes/project/SSS/pbrt/`)
+
+pbrt-v4 implements the same separable BSSRDF (photon beam diffusion, probe rays) independently, so rendering the same shell scene with it checks the whole implementation at once.
+
+<div class="twentytwenty-container">
+    <img src="images/subsurface_scattering/shell_nori_fixed.png" alt="Nori" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_pbrt.png" alt="pbrt-v4" class="img-responsive">
+</div>
+
+*Left: Nori (`path_sss`). Right: pbrt-v4 (`volpath`). Same scene and coefficients, 512 samples per pixel.*
+
+The difference image below shows no structure along the edges or in the glowing parts, only noise.
+
+![Nori, pbrt-v4 and their difference](images/subsurface_scattering/shell_nori_vs_pbrt.png)
+
+# Depth of field
+
+A pinhole camera, Nori's original `perspective` camera, sends every ray from one single point, so everything in the image is sharp, whatever its distance. A real camera
+collects light through a lens of finite size. Only the surfaces at one distance, the **plane of focus**, are sharp; everything nearer or farther is blurred, and the larger the
+lens opening, the stronger the blur. I implemented this with the **thin lens model**, which adds two parameters to the `perspective` camera:
+
+* `lensRadius` $r_\ell$: the radius of the lens. 0 gives back the pinhole camera.
+* `focalDistance` $f$: the distance of the plane of focus from the camera.
+
+![The thin lens model, seen from the side, for the rays of one pixel](images/depth_of_field/thin_lens.svg)
+
+**How a ray is generated.** The pinhole camera gives each pixel one ray direction $\mathbf{d}$ (in camera space, with the $z$ axis pointing forward; the dashed ray in the
+drawing). The thin lens camera changes only where the ray starts and where it points, in three steps:
+
+1. **Find the point in focus.** Follow the pinhole ray to the plane of focus $z=f$. It reaches it at $\mathbf{p}_\mathrm{focus}=\mathbf{d}\,f/d_z$. The division by $d_z$
+   is needed because the plane of focus is a plane, not a sphere around the camera: a ray towards the edge of the image is tilted, so it must travel farther to reach $z=f$.
+2. **Pick a point on the lens.** The ray starts at a random point $\mathbf{o}=r_\ell\,(x,y,0)$, chosen uniformly on the lens disk, with $(x,y)=$ `squareToUniformDisk`$(\xi)$
+   and the camera's aperture sample $\xi$ (the orange dots on the lens).
+3. **Aim at the point in focus.** The ray goes from $\mathbf{o}$ towards $\mathbf{p}_\mathrm{focus}$, with direction
+   $(\mathbf{p}_\mathrm{focus}-\mathbf{o})/\lVert\mathbf{p}_\mathrm{focus}-\mathbf{o}\rVert$. It is then transformed to world space, as before.
+
+**Why this produces blur.** Each pixel averages many samples, and each sample starts at a different point of the lens. All of them pass through the same point
+$\mathbf{p}_\mathrm{focus}$:
+
+* A surface **on the plane of focus** is hit by all the rays of a pixel at the same point, so the pixel shows one point of the surface: it is **sharp**.
+* A surface **at another depth** $z$, in front of or behind the plane of focus, is hit by the rays of the pixel over a whole disk, the **disk of confusion** (red in the
+  drawing). The pixel averages the colours of this disk, so the surface is **blurred**. The disk has the radius
+  $$
+  R(z)=r_\ell\,\left|1-\frac{z}{f}\right| ,
+  $$
+  which is zero on the plane of focus ($z=f$) and grows with the distance from it ($z\ll f$ or $z\gg f$), and in proportion to the lens radius. This is why `lensRadius` controls how strong the blur
+  is, and `focalDistance` controls what is sharp.
+
+**Sponza.** The same Sponza view (average visibility integrator, 1024 spp, camera 26.3 units from the far wall), varying only `lensRadius` and `focalDistance`:
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px">
+<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_pinhole.png" alt="Pinhole" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">pinhole (lensRadius 0)</figcaption></figure>
+<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_r01_f10.png" alt="lensRadius 0.1, focalDistance 10" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">lensRadius 0.1, focalDistance 10</figcaption></figure>
+<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_r01_f26.png" alt="lensRadius 0.1, focalDistance 26" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">lensRadius 0.1, focalDistance 26</figcaption></figure>
+</div>
+
+* `lensRadius` sets **how strong** the blur is (the disk of confusion grows linearly with it): at 0.1 everything away from the plane of focus is clearly blurred.
+* `focalDistance` sets **what is sharp**: at 10 the plane of focus lies in front of most of the hall, so only the nearest columns at the image edges stay fairly sharp and the arcades and the far wall are strongly blurred; at 26 (the distance of the far wall) the far wall and the arches are sharp and the near columns are blurred.
+* With `lensRadius` 0 the image is identical to the original pinhole camera (mean absolute difference 0.0000), so old scenes are unchanged.
+
+**In the final scene** the camera focuses on her eyes (`focalDistance` 4.38, `lensRadius` 0.012). The face stays sharp, the braid over her shoulder is slightly soft
+and the room behind her, the wedding costume and the clock in the mirror are blurred, which keeps the attention on the face.
+
+# Images as textures
+
+An **image texture** lets a material parameter change over the surface instead of being one constant. I added the class `image_texture` (`src/imagetexture.cpp`):
+it reads an OpenEXR image and returns the colour of the image at the hit point. I use it for the albedo of the materials, for the roughness of the skin, and for the normal and bump maps.
+
+**Where the image goes on the mesh.** The image is not wrapped around the mesh automatically. When a model is made, its surface is cut into pieces and laid flat on the
+square image (it is *unwrapped*). Every vertex then stores a 2D **texture coordinate** $(u,v)\in[0,1]^2$, its position in the image (the `vt` lines of an OBJ file). A lookup takes three steps:
+
+![How a texture is looked up at the point where a ray hits the mesh](images/image_textures/texture_lookup.svg)
+
+1. **The ray hits a triangle** at the point $\mathbf{p}$. Nori already computes its barycentric weights $b_0,b_1,b_2$, with $\mathbf{p}=b_0\mathbf{v}_0+b_1\mathbf{v}_1+b_2\mathbf{v}_2$.
+2. **The same weights give its texture coordinate**, $(u,v)=b_0\,\mathrm{uv}_0+b_1\,\mathrm{uv}_1+b_2\,\mathrm{uv}_2$. Coordinates outside $[0,1]$ wrap around,
+   $u\leftarrow u-\lfloor u\rfloor$ (and the same for $v$), so an image can be repeated over a large surface.
+3. **The colour is read from the image.** The coordinate is converted to a position in the $W\times H$ image. The image rows start at the top, but $v$ points up, so $v$ is flipped:
+   $$
+   x=u\,W-\tfrac12,\qquad y=(1-v)\,H-\tfrac12 .
+   $$
+   (The $\tfrac12$ is there because the centre of pixel $(i,j)$ is at $x=j$, $y=i$.) The position usually falls between pixel centres, so the colour is a **bilinear** blend of the
+   four nearest texels, with $x_0=\lfloor x\rfloor$, $f_x=x-x_0$, $y_0=\lfloor y\rfloor$, $f_y=y-y_0$:
+   $$
+   T(u,v)=(1-f_y)\bigl[(1-f_x)\,t_{y_0,x_0}+f_x\,t_{y_0,x_0+1}\bigr]+f_y\bigl[(1-f_x)\,t_{y_0+1,x_0}+f_x\,t_{y_0+1,x_0+1}\bigr].
+   $$
+   Without the blend, every texel would show up as a visible square when the texture is seen close up. Texels outside the image repeat the nearest border texel, so the blend
+   never reads outside the image. The result can be multiplied by an optional RGB `scale`. With `tile` $=n$ the coordinate is multiplied by $n$ before the wrap-around, so the image repeats $n\times n$ times over the UV square (a small fabric weave on a large piece of cloth).
+
+**Colours must be linear.** PNG and JPEG images store colours in sRGB, which is gamma-encoded. The renderer computes with linear light, so the colour images are converted
+to linear values when they are written as EXR (`make_demo.py`, and the scripts of the scenes). Without this, the textures would come out too bright and washed out. Data
+maps, such as normal and roughness maps, are not colours and are only divided by 255.
+
+**Textured microfacet.** The `diffuse` BSDF takes its albedo from a texture. I also extended the homework's `microfacet` BSDF (diffuse base + Beckmann lobe) with an optional
+`<texture name="kd">`, used for the glazed jug, the brass lantern and the wet sclera of the eyes. The homework version keeps the energy balance with a constant specular weight $k_s=1-\max(k_d)$; with a texture, this is
+evaluated at every hit point,
+
+$$ f(\omega_i,\omega_o)=\frac{k_d(u,v)}{\pi}+k_s(u,v)\,\frac{D(\mathbf h)\,F\,G}{4\cos\theta_i\cos\theta_o},\qquad k_s(u,v)=1-\max_c k_{d,c}(u,v), $$
+
+so a bright texel gets less highlight and the surface never reflects more than it receives. The sampling density uses the same $k_s(u,v)$ as the probability of sampling the highlight.
+
+## Demo: the Cornell box with textured objects (`scenes/project/Image_as_Texture/demo/`)
+
+To show that the mapping works, `make_demo.py` builds a simple scene with three textured objects. Two of the textures are **labelled grids**: every cell has its own colour
+and a label, with a letter for the column (along $u$) and a number for the row (along $v$, row 1 at the bottom). In the render, every cell can then be read off and checked
+against the image.
+
+<div style="display:flex; gap:12px; align-items:flex-end; justify-content:center">
+<figure style="margin:0; text-align:center"><img src="images/image_textures/demo_uv_grid.png" alt="8 x 8 grid texture" style="width:200px"><figcaption>sphere: 8 × 8 grid</figcaption></figure>
+<figure style="margin:0; text-align:center"><img src="images/image_textures/demo_uv_grid4.png" alt="4 x 4 grid texture" style="width:200px"><figcaption>cube: 4 × 4 grid</figcaption></figure>
+</div>
+
+*The two grid textures, as images. A1 is at the bottom left ($u=0$, $v=0$); the column letters follow $u$, the row numbers follow $v$.*
+
+* **Sphere** (8 × 8 grid). A UV sphere: $u$ goes once around it (longitude) and $v$ goes from the south pole to the north pole (latitude).
+* **Cube** (4 × 4 grid). Each face shows the whole image, seen from outside with $u$ to the right and $v$ up.
+* **Floor** (a checkerboard of 2 × 2 squares). Its texture coordinates run from 0 to 6, so the wrap-around repeats the small image 6 × 6 times.
+
+![The demo scene, path tracing, 256 spp, box filter](images/image_textures/demo_textured.png)
+
+<div class="twentytwenty-container">
+    <img src="images/image_textures/demo_no_texture.png" alt="constant colours" class="img-responsive">
+    <img src="images/image_textures/demo_textured.png" alt="image textures" class="img-responsive">
+</div>
+
+*Left: every object with one constant colour (the mean colour of its texture). Right: with the image textures.*
+
+In the rest of the project the same class provides every map of the bust: the albedo of the skin, lips, eyes and clothing, the roughness of the skin, and the normal and bump
+maps (see the tab [Bump and normal mapping](#tab-bump-and-normal-mapping)). It also provides the leather and wood textures of the chair in the evaluation of the denoiser.
+
+# Intel Open Image Denoise
+
+A path tracer needs many samples per pixel before the noise disappears, so the final images are denoised with [Intel Open Image Denoise](https://www.openimagedenoise.org/) (OIDN, the command-line tool `oidnDenoise`).
+Besides the noisy image, OIDN accepts two **feature images** that are (almost) free of noise and tell it what is detail and what is noise: the **albedo** and the **normal** at the first visible point.
+Without them the network can only guess, and it tends to smooth texture away together with the noise.
+
+**Feature passes (`src/aov.cpp`).** Two small integrators render them:
+
+* `aov_albedo` returns the albedo of the material at the first hit. For this every BSDF got a method `Color3f albedo(const Point2f &uv)`: the (textured) albedo for `diffuse`, $k_d$ for `microfacet`,
+  and 1 for the others (mirror, dielectric), as OIDN recommends.
+* `aov_normal` returns the shading normal (with the normal and bump maps applied) in world space. Nori's image block rejects negative values, so it is stored as $0.5\,\mathbf{n}+0.5$ and decoded as $2c-1$ before denoising.
+
+All three images are rendered with a **box** reconstruction filter (`<rfilter type="box"/>`): the default Gaussian filter spreads every sample over several pixels, which makes the noise of neighbouring
+pixels correlated, and OIDN assumes uncorrelated per-pixel noise. `denoise.py` (one per scene) converts the three EXR images to PFM, runs `oidnDenoise --hdr ... --alb ... --nrm ... -q high`, and also
+writes a version denoised from the noisy image alone, for comparison.
+
+<img src="images/denoising/chair_albedo.png" alt="Albedo pass" style="width:32%"> <img src="images/denoising/chair_normal.png" alt="Normal pass" style="width:32%"> <img src="images/denoising/chair_reference2048.png" alt="Reference, 2048 spp" style="width:32%">
+
+*The chair scene of the evaluation below: albedo pass, normal pass (shown as $0.5\,\mathbf{n}+0.5$), and the reference rendered with 2048 samples per pixel.*
+
+## Evaluation: a textured chair in the Cornell box (`scenes/project/denoiser/chair_cbox/`)
+
+To test the denoiser in a controlled setting, I put a
+[textured lounge chair (Poly Haven)](https://polyhaven.com/a/mid_century_lounge_chair) into the Cornell box of homework 4, in place of the two spheres.
+
+### Why the box filter: correlated noise
+
+A reconstruction filter decides how each sample is added to the image. The **box** filter adds a sample only to the pixel it lies in. Nori's default **Gaussian** filter
+(radius 2 px, standard deviation 0.5 px) spreads every sample over the neighbouring pixels too, with smaller weights. So with the Gaussian filter, neighbouring pixels share part
+of their samples, and their errors are no longer independent: when a pixel is too bright by chance, its neighbours tend to be too bright as well. The noise is **correlated**.
+
+In the close-up below, the Gaussian image looks smoother, but its noise forms blobs several pixels wide; with the box filter every pixel is noisy on its own, which is the kind of noise OIDN is trained to remove.
+
+![Top: Gaussian and box filter at 16 spp. Bottom: 4x close-up.](images/denoising/chair_filters_closeup.png)
+
+### Denoising with the two filters
+
+Image | relMSE | PSNR
+------|------:|-----:
+Box, noisy (16 spp) | 0.00585 | 33.15 dB
+Box, denoised from the image only | 0.00022 | 46.42 dB
+Box, denoised with albedo and normal | 0.00023 | **46.79 dB**
+Gaussian, noisy (16 spp) | 0.00732 | 35.49 dB
+Gaussian, denoised from the image only | 0.00729 | 35.54 dB
+Gaussian, denoised with albedo and normal | 0.00715 | 35.76 dB
+
+*Error against the 2048 spp reference (box filter). The two box-filter denoised versions are equal within the noise of the measure: relMSE weights dark pixels more and PSNR bright ones, so they can rank them differently. relMSE = mean of $(x - x_\mathrm{ref})^2 / (x_\mathrm{ref}^2 + 0.01)$; the PSNR is computed on the sRGB images. The Gaussian
+filter also blurs the image slightly, which counts as error against the box-filtered reference.*
+
+<div class="twentytwenty-container">
+    <img src="images/denoising/chair_box_noisy16.png" alt="box filter, 16 spp, noisy" class="img-responsive">
+    <img src="images/denoising/chair_box_denoised16.png" alt="box filter, 16 spp, denoised" class="img-responsive">
+</div>
+
+*Box filter. Left: 16 spp, noisy. Right: the same image denoised with the albedo and normal passes.*
+
+<div class="twentytwenty-container">
+    <img src="images/denoising/chair_gaussian_noisy16.png" alt="Gaussian filter, 16 spp, noisy" class="img-responsive">
+    <img src="images/denoising/chair_gaussian_denoised16.png" alt="Gaussian filter, 16 spp, denoised" class="img-responsive">
+</div>
+
+*Gaussian filter. Left: 16 spp, noisy. Right: the same image denoised with the albedo and normal passes. The noise stays.*
+
+With the **box filter**, OIDN works very well. It improves the PSNR by more than 13 dB, and the denoised 16 spp image is hard to tell from the 2048 spp reference at
+full size. With the **Gaussian filter**, the denoiser does almost nothing: the PSNR improves by only 0.3 dB, and the blotchy noise is still visible after denoising. The reason is
+what the network was trained on. OIDN learned to remove the independent per-pixel noise of a path tracer. Noise blobs several pixels wide do not look like that noise, so the network
+takes them for real image content, a soft texture or shading, and keeps them.
+
+### Image only, or with albedo and normal
+
+Over the whole image the feature passes change the error very little (46.42 dB against 46.79 dB), because most of the image is the flat, untextured walls of the box, which both
+versions denoise equally well. The difference is in the textures of the chair. It is largest on the wooden shell and the armrest (the leather of the cushions changes much less):
+
+<div style="display:flex; gap:6px">
+<figure style="flex:1 1 0; margin:0"><img src="images/denoising/chair_closeup_image_only.png" alt="denoised from the image only" style="width:100%"><figcaption style="text-align:center">Image only</figcaption></figure>
+<figure style="flex:1 1 0; margin:0"><img src="images/denoising/chair_closeup_albedo_normal.png" alt="denoised with albedo and normal" style="width:100%"><figcaption style="text-align:center">Image + albedo + normal</figcaption></figure>
+<figure style="flex:1 1 0; margin:0"><img src="images/denoising/chair_closeup_reference.png" alt="reference" style="width:100%"><figcaption style="text-align:center">Reference, 2048 spp</figcaption></figure>
+</div>
+
+*4x close-up of the left armrest and the wooden shell, box filter, 16 spp.*
+
+From the image alone, the denoiser smooths the wood. The fine stripes of the wood grain are washed out into an almost uniform brown, because at 16 spp they are no stronger
+than the noise and cannot be told apart from it. With the albedo and normal passes the grain stays sharp and matches the reference, and so do the edge of the armrest and the
+seams of the cushion. The albedo pass contains the colour texture without noise, and the normal pass contains the relief from the normal map. So the denoiser knows that these
+changes are real and keeps them. The error number hides this, because a smooth image is close to the average, so the comparison has to be made on the images.
+
+![Box filter. Columns: noisy (16 spp), denoised from the image only, denoised with albedo and normal, reference (2048 spp). Bottom row: 3x close-up of the armrest](images/denoising/chair_denoise_overview.png)
+
+# Bump and normal mapping
+
+Fine relief such as skin pores, lip lines or a fabric weave is visible mostly because it tilts the normal from point to point; modelling it with geometry
+would need millions of tiny triangles. Normal and bump mapping keep the mesh smooth and only **tilt the normal used for shading**, so the surface is lit as if it had the relief.
+
+<img src="images/bump_normal_mapping/normal_bump_idea.svg" alt="Normal and bump mapping keep the surface flat and only tilt the shading normals" style="display:block; width:60%; min-width:300px; margin:0 auto">
+
+*The mesh stays flat (solid line); the normals used for shading (blue) are tilted as if the dashed relief were there.*
+
+There are two ways to describe the relief:
+
+* **Normal map:** an RGB image that stores the tilted normal itself, one direction per texel ($\mathbf{n}=2\,\text{colour}-1$, in the frame of the surface).
+* **Bump map:** a greyscale image of the **height** (white is high, black is low). It does not store directions: the renderer computes the normal from the **slope** of the height
+  around the point, with four lookups.
+
+## Implementation
+
+Both maps change only the **shading normal** (`Intersection::shFrame`) in `Mesh::setHitInformation` (`src/mesh.cpp`); the geometry and the geometric normal stay the same. They are attached to a
+mesh as textures, so they work with every material:
+
+Parameter (on `<mesh>`) | Default | Meaning
+------------------------|---------|--------
+`<texture name="normal_map">` | none | tangent-space normal map (RGB in $[0,1]$ stands for a normal in $[-1,1]^3$)
+`normal_strength` | 1 | multiplies the tangential part of the stored normal (exaggerates or weakens the relief)
+`<texture name="bump_map">` | none | height map $h(u,v)$ (first channel)
+`bump_scale` | 1 | the world length that a height of 1 stands for
+`bump_step` | 1/2048 | the step in $u$ and $v$ for the finite differences of $h$
+
+**Normal map.** The colours of a normal map are directions in a frame that is attached to the texture: red points where $u$ grows, green where $v$ grows,
+blue away from the surface. To use them, the renderer needs this frame on the mesh, at the hit point:
+
+<img src="images/bump_normal_mapping/normal_map_frame.svg" alt="The tangent frame of a triangle from its texture coordinates, and how a texel tilts the normal" style="display:block; width:100%; max-width:960px; margin:0 auto">
+
+1. **Triangle in the texture.** The triangle has the corners $\mathbf{p}_0,\mathbf{p}_1,\mathbf{p}_2$ on the mesh and texture coordinates at each corner. Along its edges
+   $\mathbf{e}_1=\mathbf{p}_1-\mathbf{p}_0$ and $\mathbf{e}_2=\mathbf{p}_2-\mathbf{p}_0$ the texture coordinates change by $\Delta_1=(\Delta u_1,\Delta v_1)$ and $\Delta_2=(\Delta u_2,\Delta v_2)$.
+2. **Same triangle on the mesh.** Moving by $\Delta u$ in the texture moves by $\Delta u\,\mathbf{p}_u$ on the mesh, so
+   $\mathbf{e}_1=\Delta u_1\,\mathbf{p}_u+\Delta v_1\,\mathbf{p}_v$ and $\mathbf{e}_2=\Delta u_2\,\mathbf{p}_u+\Delta v_2\,\mathbf{p}_v$. This $2\times2$ system gives $\mathbf{p}_u$ and $\mathbf{p}_v$,
+   the directions in which $u$ and $v$ grow on the mesh. The frame is then
+   * $\mathbf{s}$ (red): $\mathbf{p}_u$ made perpendicular to the smooth normal $\mathbf{n}$ and normalised,
+   * $\mathbf{t}$ (green): $\mathbf{n}\times\mathbf{s}$, turned around if it points against $\mathbf{p}_v$ (mirrored texture),
+   * $\mathbf{n}$ (blue): the interpolated normal of the mesh.
+3. **Texel → tilted normal.** The texel colour $c=(c_r,c_g,c_b)$ in $[0,1]$ becomes a direction in this frame:
+   $$
+   \mathbf{n}'=\operatorname{normalize}\bigl(x\,\mathbf{s}+y\,\mathbf{t}+z\,\mathbf{n}\bigr),\qquad x=(2c_r-1)\,k,\quad y=(2c_g-1)\,k,\quad z=\max(2c_b-1,\,0.05),
+   $$
+   with $k$ = `normal_strength`. The flat colour $(0.5,0.5,1)$ gives $\mathbf{n}'=\mathbf{n}$; more red tilts the normal towards $\mathbf{s}$, more green towards $\mathbf{t}$.
+   Finally $\mathbf{s}$ and $\mathbf{t}$ are made perpendicular to $\mathbf{n}'$ again, so the shading frame stays orthonormal.
+
+**Bump map.** A bump map stores only a height $h(u,v)$ per texel, no directions. The idea: if the surface really were moved outwards by $b\,h$ along its normal
+($\mathbf{p}+b\,h\,\mathbf{n}$, with $b$ = `bump_scale`), it would rise where $h$ grows, and its normal would lean away from that uphill direction. The renderer works out
+that leaning normal without moving anything, in three steps:
+
+<img src="images/bump_normal_mapping/bump_map_steps.svg" alt="Bump mapping in three steps: the slope of the height from four lookups, its size on the surface, and the tilted normal" style="display:block; width:100%; max-width:960px; margin:0 auto">
+
+1. **Height around the point.** The map is read at four points around the hit point, a small step $\Delta$ (`bump_step`, by default 1/2048, one texel of a 2048 × 2048 map) to each side in $u$ and in $v$.
+   The differences give the slopes of the height, how fast it changes per unit of texture coordinate:
+   $$
+   h_u=\frac{h(u+\Delta,v)-h(u-\Delta,v)}{2\Delta},\qquad h_v=\frac{h(u,v+\Delta)-h(u,v-\Delta)}{2\Delta}.
+   $$
+2. **From texture to surface.** A step of 1 in $u$ moves by $\mathbf{p}_u$ on the mesh (the same $\mathbf{p}_u,\mathbf{p}_v$ as for the normal map). Where the texture is stretched,
+   $\mathbf{p}_u$ is long, so the same change of height is spread over a longer way and the surface slope is gentler. The slope on the surface is the vector $\nabla h$ in the tangent
+   plane whose components along the mesh directions are the texture slopes, $\nabla h\cdot\mathbf{p}_u=h_u$ and $\nabla h\cdot\mathbf{p}_v=h_v$. Solving these two equations gives
+   $$
+   \nabla h=\frac{(G\,h_u-F\,h_v)\,\mathbf{p}_u+(E\,h_v-F\,h_u)\,\mathbf{p}_v}{EG-F^2},\qquad E=\mathbf{p}_u\!\cdot\!\mathbf{p}_u,\quad F=\mathbf{p}_u\!\cdot\!\mathbf{p}_v,\quad G=\mathbf{p}_v\!\cdot\!\mathbf{p}_v .
+   $$
+   $E$ and $G$ are the squared lengths of the two directions and $F$ measures how skewed they are. For an undistorted texture ($\mathbf{p}_u,\mathbf{p}_v$ perpendicular and of length 1)
+   this is simply $\nabla h=h_u\,\mathbf{p}_u+h_v\,\mathbf{p}_v$.
+3. **Tilt the normal.** $\nabla h$ points uphill along the surface. The normal is pushed the other way, by $b$ times the slope:
+   $$
+   \mathbf{n}''=\operatorname{normalize}\bigl(\mathbf{n}'-b\,(\nabla h-(\nabla h\cdot\mathbf{n}')\,\mathbf{n}')\bigr),
+   $$
+   where $\mathbf{n}'$ is the current shading normal (after the normal map, if the mesh has one) and the part of $\nabla h$ along $\mathbf{n}'$ is removed, so only the sideways
+   push is left. This is, to first order,
+   the normal of the moved surface $\mathbf{p}+b\,h\,\mathbf{n}$, and thanks to step 2 it does not depend on how the texture is stretched over the triangle. Finally the tangents
+   are made perpendicular to $\mathbf{n}''$ again.
+
+## Results (`scenes/project/bump_normal_mapping/`)
+
+The model is the *Broken Brick Wall* material from [Poly Haven](https://polyhaven.com/a/broken_brick_wall) (CC0), mapped on the sphere. The material comes with a colour map, a normal map and a height
+map that describe the same bricks.
+
+![The textures of the material, from left to right: colour (albedo map), height (bump map) and normal map](images/bump_normal_mapping/brick_textures.png)
+
+The three spheres have the same diffuse colour texture and the same light, a small lamp from the upper left that rakes across the surface. They differ only in how the relief is made:
+
+1. **No map:** the smooth sphere; the bricks are only painted on.
+2. **Normal map:** the same smooth sphere with the normal map of the material.
+3. **Bump map:** the same smooth sphere with the height map as a bump map, `bump_scale` 0.1 (the scale of the material's relief).
+
+The second row shows the **normal pass** (`aov_normal`): the shading normal as a colour (red = x, green = y, blue = z). It shows directly what each method changes.
+
+![Top: the renders (256 spp). Bottom: the shading normal of each sphere.](images/bump_normal_mapping/brick_normal_bump_compare.png)
+
+<div class="twentytwenty-container">
+    <img src="images/bump_normal_mapping/brick_flat.png" alt="no map" class="img-responsive">
+    <img src="images/bump_normal_mapping/brick_bump_map.png" alt="bump map" class="img-responsive">
+</div>
+
+*Left: no map. Right: bump map. The mesh and the colour texture are the same.*
+
+What the comparison shows:
+
+* **Without a map, the normals are smooth** (the normal pass is a smooth gradient), so the bricks look painted on and flat.
+* **The normal map and the bump map change the normal at every joint** (the joints show up as coloured lines in the normal pass). The edges of the bricks facing the lamp light up and
+  the edges facing away go dark, so the bricks seem to stand out.
+* **The normal map gives a stronger relief than the bump map** at `bump_scale` 0.1, because Poly Haven baked it separately, with its own strength; a larger `bump_scale` would match it.
+* **The outline stays round.** Only the shading normal changes, the surface is still a smooth sphere: the bricks do not stick out of the silhouette and cast no shadows on
+  the joints next to them. In exchange, the relief costs only one or four texture lookups per shading point and no extra triangles.
+
+**Normal map or bump map?** Both give the same kind of relief, so the choice is practical. A normal map needs one lookup instead of four and stores the direction exactly, but it is tied
+to the tangent frame of the mesh it was baked for. A bump map is a plain greyscale image, so it is easy to paint or generate yourself, and its strength can be changed with `bump_scale` after the fact.
+
+**In the final scene.** Normal maps: the skin, the headscarf, the Meshy clothing atlas, the sclera, iris and caruncles of the eyes,
+and every room surface and prop (walls, beams, floor, window frame, clock, jug, lantern, frames, lace curtain, wedding costume).
+Bump maps: the vertical lines of the lips (a height map I made myself) and the cotton jersey of the shirt (from Poly Haven, baked onto the shirt).
+
+# Rendering using the Euler cluster
+
+Access to the ETH Euler cluster is set up, and Nori compiles and runs there over SSH (VS Code remote session).
+
+**Rendering without a display.** By default Nori opens a window (nanogui) to show the image while it renders. The compute nodes of a cluster have no display, so the window cannot open and
+the program stops. I added a headless mode, `nori -b scene.xml` (or `--background`, `src/main.cpp`). It renders without any window, writes the `.exr` and `.png` next to the scene, and can be
+started from a batch job.
+
+## How the render time scales with the number of cores
+
+Test scene: `table/table_path_mis.xml` (path tracing with MIS from homework 4, 800 × 600 pixels, 512 samples per pixel). The same build of Nori, with the same scene, was run on Euler with
+4, 16, 32 and 48 CPU cores. 48 cores is the most a student can request for one job. For reference, it also ran on my laptop (Apple M4, 10 cores).
+
+Machine | Cores | Time | Speed-up over 4 Euler cores | Ideal speed-up | Parallel efficiency | Core-seconds used
+--------|------:|-----:|------:|------:|------:|------:
+Euler | 4 | 3.4 min (204 s) | 1.00× | 1× | 100 % | 816
+Euler | 16 | 55.5 s | 3.68× | 4× | 92 % | 888
+Euler | 32 | 32.5 s | 6.28× | 8× | 78 % | 1040
+Euler | 48 | 25.9 s | 7.88× | 12× | 66 % | 1243
+Apple M4 (laptop) | 10 | 1.2 min (72 s) | 2.83× | -- | -- | --
+
+*Speed-up = time on 4 Euler cores / time. Ideal speed-up = cores / 4: the time would drop in proportion to the number of cores. Parallel efficiency = speed-up / ideal speed-up.
+Core-seconds = cores × time: the compute time that is charged to the job.*
+
+**Diminishing returns.** More cores always made the render faster, but each step helped less than the one before. The efficiency drops from 92 % at 16 cores to 66 % at 48 cores. Two effects explain this:
+
+1. **Work that does not run in parallel.** Loading the scene, building the BVH and writing the image run on one core, whatever the number of cores.
+2. **Too few blocks for many cores.** Nori splits the image into 32 × 32 pixel blocks, here 25 × 19 = 475 blocks. With 48 cores each core renders only about 10 of them. Blocks differ in
+   cost (the glass and the shadows are more expensive than the background), so at the end some cores are idle while the last expensive blocks finish.
+
+
+## The images are the same
+
+The renders must not depend on how many cores render them.
+On Euler the 4, 16, 32 and 48 core images are identical.
+
+<div style="display:flex; flex-wrap:wrap; gap:6px">
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-4-euler.png" alt="Euler, 4 cores" style="width:100%"><figcaption style="text-align:center">Euler, 4 cores: 3.4 min</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-16-euler.png" alt="Euler, 16 cores" style="width:100%"><figcaption style="text-align:center">Euler, 16 cores: 55.5 s</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-32-euler.png" alt="Euler, 32 cores" style="width:100%"><figcaption style="text-align:center">Euler, 32 cores: 32.5 s</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-48-euler.png" alt="Euler, 48 cores" style="width:100%"><figcaption style="text-align:center">Euler, 48 cores: 25.9 s</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-10-M4.png" alt="Apple M4, 10 cores" style="width:100%"><figcaption style="text-align:center">Apple M4, 10 cores: 1.2 min</figcaption></figure>
+</div>
+
+*`table/table_path_mis.xml` rendered with different numbers of cores, 512 spp.*
+
+## The final render
+
+The final image (rendered at 1920 × 1920, about 10.8 million triangles, most of them hair strands) runs as one batch job with 48 cores: the albedo and normal
+passes for the denoiser (64 spp, about 1 minute each) and then the image itself (`path_sss`, 1024 spp) in **5.3 hours** on an AMD EPYC 9654 node
+(5.4 hours for the whole job). An earlier version of the scene took 12.5 hours on an older node (AMD EPYC 7742), so I requested the newer nodes with
+`--constraint=EPYC_9654`. After denoising, I cut 40 pixels off the bottom (1920 × 1880), so the
+lower edge of the bust is not visible.
+
+# Modeling meshes
+
+## Progression
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<a href="images/blender_modeling/roadmap.png" style="flex:1.060 1 0; min-width:0"><img src="images/blender_modeling/roadmap.png" alt="How the model changed while I worked on it, from the first subsurface test (15 November) to the final render (14 December)" style="display:block; width:100%; height:auto"></a>
+<img src="images/overview/chlopi_painted_frame.png" alt="Motivational image: a painted frame of Chłopi (2023)" style="flex:1.139 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*Left: how the model changed while I worked on it. Right: the motivational image, a painted frame of the film [Chłopi (2023)](https://www.imdb.com/title/tt10651230/).*
+
+1. 15 Nov: subsurface scattering, first test on a sphere.
+2. 16 Nov: the Meshy AI bust in Nori, subsurface skin, studio light.
+3. 18 Nov: the first room scene: candle at night, depth of field.
+4. 20 Nov: the face split into parts, skin detail, corrected lighting.
+5. 25 Nov: the cottage room put together in Blender: props, curtain, cut-outs (Blender render).
+6. 2 Dec: the room in Nori: Poly Haven textures, window, sky.
+7. 3 Dec: new 3D eyes: eyeball, iris, cornea.
+8. 4 Dec: Principled BSDF for the clothes and the props.
+9. 5 Dec: v6: uniform skin texture, new eyeballs and caruncles.
+10. 7 Dec: v7: strand hair with the hair BSDF, particle eyelashes, new lips and eyebrows.
+11. 9 Dec: v8: baked skin (redness, freckles, pores), red coral necklace.
+12. 10 Dec: v9: painted skin roughness, denser eyebrows, linen headscarf, window light.
+13. 12 Dec: candle light; the room turned, the mirror with the clock, the wedding costume, the holy picture.
+14. 13 Dec: the first render at full size (1920 x 1920, 1024 spp) on the cluster, darker eyebrows.
+15. 14 Dec: a new gaze direction, the clock at 12:30, a fixed neck, the linen weave on the headscarf and the knit on the shirt.
+16. 14 Dec: the final render: the final skin texture with more visible pores and weaker lines.
+
+
+## The base mesh
+
+I could not find a downloadable high-quality head model that fits Jagna, so I generated the bust with Meshy AI. It initially had **2,779,148 faces**. The section *Progression* below shows the generated model.
+
+I edited the mesh in **Blender**, so that every part can get its own material in Nori:
+
+* the mesh is split into the **skin** (face, ear and nape), the **eyes**, the **eyelashes**, the **lips** and the parts of the clothing and the painted hair (headscarf, braid, beads, shirt, ...);
+* the texture maps are prepared: albedo, normal map, roughness and height maps for the skin, and one colour atlas for the other parts;
+* the parts are exported as OBJ files with texture coordinates (`scenes/project/SSS_face/nori_bust_export_lashes_eyes/`).
+
+A small script (`prepare_texture.py`) converts the textures to linear EXR files, smooths the normals of the eyes (the export has one normal per face, which looks faceted) and cuts the lip
+triangles out of the skin (the lips are a separate mesh with their own subsurface material; skin and lips share a subsurface `group`, so light can pass between them).
+
+## Modelling in Blender: eyes, eyelashes, eyebrows and hair
+
+The Meshy model is one surface with everything painted on: the eyes, the eyelashes, the eyebrows and the hair are only colours in the texture, not modelled with geometry.
+Seen from close up, as in my portrait, this looks flat. I therefore modelled these parts myself in Blender (5.2), the eyelashes, eyebrows and hair as hair strands.
+
+### Splitting the model
+
+First I cut the Meshy mesh into parts: the head and skin, the headscarf, the braid, the beads, the shirt and the painted hair (`model_part0` ... `model_part5`). Each part becomes its own
+object, so it can be exported and shaded separately. The new hair and eyebrow curves are kept in their own collections next to the original parts.
+
+![Splitting the Meshy model in Blender: one of the parts selected (orange) and the list of parts and hair curves in the outliner.](images/blender_modeling/Model_splitting.png)
+
+### Eyes
+
+The eyes of the Meshy model are painted on the face. The eyes need real depth: a white, a coloured iris and a clear cornea.
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<img src="images/blender_modeling/eye_old.png" alt="The painted eyes of the Meshy model" style="flex:2.66 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_new_3d.png" alt="The new 3D eyes" style="flex:2.27 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*Left: the painted eyes of the Meshy model. Right: the new 3D eyeballs.*
+
+I modelled the eyeball following [this eye modelling tutorial](https://youtu.be/9tU9da6r3pk):
+
+1. **Shape.** A UV sphere is the eyeball; the front is pulled out into the bulge of the **cornea**.
+2. **UV mapping.** The front of the eye (iris and pupil) is unwrapped from the front, so that an iris photo can be laid over it.
+3. **Material.** The sclera gets a texture with red veins. A **mask along the eye axis** (Mapping, Separate XYZ and a Color Ramp on the object coordinates) separates the
+   clear cornea at the front from the white sclera, with a soft transition (the limbus) between them. The iris texture sits under the cornea.
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<img src="images/blender_modeling/eye_modelling_1.png" alt="The eyeball mesh with the cornea bulge" style="flex:1.38 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling_2.png" alt="UV unwrapping of the iris" style="flex:1.48 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*Left: the eyeball mesh, a UV sphere with the cornea pulled forward. Right: the UV unwrap of the front of the eye (left) and the side view against a reference image (right).*
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<img src="images/blender_modeling/eye_modelling_3.png" alt="Sclera material and the cornea mask" style="flex:1.66 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling_5.png" alt="The textured iris on the eyeball" style="flex:1.05 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling__4.png" alt="The finished eye under an HDRI" style="flex:1.10 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*Left: the sclera with its veins and the node setup of the mask that makes the front clear. Middle: the iris texture on the eyeball. Right: the finished eye rendered under an HDRI.*
+
+To put the eyes into the head, I removed the painted eye patches from the skin, so that the eyelids have an opening, and placed one eyeball behind each opening.
+In Nori, the eyeball is a `mix` BSDF driven by the same mask as in Blender (a glossy wet sclera and a clear dielectric cornea), and the iris is a separate textured mesh under the cornea.
+
+![The eye opening in the skin mesh (the painted eye removed) with the new eyeball behind it.](images/blender_modeling/eye_1.png)
+
+**Caruncles.** The pink tissue in the inner corner of each eye (the caruncle) I modelled as the eye tutorial shows: a small plane in the corner of the eye, with its own
+colour texture and normal map. Towards the eye it fades out with a colour ramp on its texture coordinate, so it blends into the eyeball without a hard edge.
+
+### Eyelashes
+
+The Meshy model had eyelashes made of geometry (flat cards on the eyelids). I removed them and smoothed out the eyelid surface underneath, so that new eyelashes can grow from it.
+For the new eyelashes I followed [this eyelash tutorial](https://youtu.be/-jw0HlvX--E). They are a **particle hair system** that grows from the eyelids:
+
+1. **Where the lashes grow.** On the eyelids I painted two vertex groups, `upper eyelashes` and `lower eyelashes` (weight painting: red = full weight). The weight controls where the
+   hairs start and how dense they are, so they grow only along the edge of the lid.
+2. **Guide hairs.** A small number of guide hairs grow from these groups. I shaped them in particle edit mode: they curve up and away from the eye, longer in the middle of the lid
+   and shorter towards the corners.
+3. **Children.** Blender adds interpolated child hairs between the guides, which fills the lashes in without shaping every hair by hand. The hairs are thicker at the root than at the tip.
+4. **Material.** Principled Hair BSDF with a dark melanin colour.
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<img src="images/blender_modeling/eye_2.png" alt="Weight painting of the eyelash vertex groups" style="flex:1 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*Weight painting of the `upper eyelashes` vertex group on the eyelid: the lashes grow only where the weight is high (red).*
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<img src="images/blender_modeling/eye_3.png" alt="The first guide hairs of the eyelashes" style="flex:1.56 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_4.png" alt="The combed guide hairs" style="flex:1.37 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*The guide hairs of the eyelashes (black) along the eyelid (the orange outline is the vertex group). Left: the first guides. Right: after combing them into shape.*
+
+![The finished eye in Blender: eyeball, eyelashes and eyebrow.](images/blender_modeling/eye_5.png)
+
+### Eyebrows and hair
+
+The eyebrows and the hair are **hair curves** (Blender's curves object), modelled in **Sculpt mode** with the curve brushes: *Add* places new strands on the surface of the head, and *Comb*
+pulls them into the direction of growth. For the eyebrows the hairs grow outwards and slightly upwards, as on a real brow, and they are short and dense. The hair is built from several groups
+of curves (braid turns, centre part sweeps, hairline wisps, temples, the loose end of the braid), so that each group can be styled on its own.
+For the eyebrows I used basically the same trick as for the eyelashes: I removed the eyebrows of the Meshy model (painted in the skin texture) and smoothed the surface there, and the new brows grow on top of it.
+
+<div style="display:flex; gap:8px; align-items:flex-start">
+<img src="images/blender_modeling/hair_modelling.png" alt="Combing the eyebrow curves in sculpt mode" style="flex:1.62 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/braid_modelling_1.png" alt="Adding hair curves to the braid" style="flex:1.34 1 0; min-width:0; width:100%; height:auto">
+</div>
+
+*Left: combing the curves of the right eyebrow (Comb brush). Right: adding strands along the braid (Add brush).*
+
+The hair, the eyebrows and the eyelashes use the Marschner/Chiang hair BSDF in Nori (`src/hair.cpp`, see the tab [Hair BSDF](#tab-hair-bsdf)), with the same parameters as Blender's Principled Hair BSDF.
+
+At first I tried to model all of the hair by hand with the curve brushes. Changing the shape of many strands at once and combing them so that they look realistic was
+challenging, especially once there were a lot of strands. So I asked Claude to densify the hair I had already added with a script: it adds new strands
+between mine, following their direction, and keeps them close to the shape of the original hair geometry of the Meshy model, which stays behind the strands.
+
+### Skin
+
+The skin was the hardest part to make look realistic. My inspiration is a painting, so the Meshy texture copied its brush strokes, painted light and shadows and
+uneven colour, and these were hard to get rid of. I worked on it with Claude to make the skin more realistic and more uniform:
+
+* **A new texture layout.** The Meshy texture is split into many small pieces, which left seams on the face. I made a copy of the skin with its own UV layout
+  (Smart UV Project) and baked everything onto it in Cycles at 4K: albedo, a tangent-space normal map and roughness. The gaps between the UV islands are filled (dilation),
+  so no dark seams appear at their borders.
+* **Removing the painted light.** The painted texture already contains light (one side of the face brighter, shadows under the nose and in the eye sockets),
+  which Nori would count twice. I modelled the painted colour as albedo times light, $c=a\,E(\mathbf n)$, with the smooth light $E$ fitted by least squares as 9 spherical
+  harmonics of the normal, plus a separate term for the sharp shadows. Dividing the texture by the fitted light gives the albedo.
+
+  <details><summary>Details: fitting the light with spherical harmonics</summary>
+
+  Per colour channel, the painted colour of a texel with normal $\mathbf n=(x,y,z)$ is modelled as
+  $$
+  c=a\,V\,E(\mathbf n),\qquad E(\mathbf n)=\sum_{l=0}^{2}\sum_{m=-l}^{l}L_{lm}\,Y_{lm}(\mathbf n),
+  $$
+  with $a$ the albedo, $V$ the shadow term and $E$ the smooth light. The nine basis functions are, up to constant factors, the polynomials
+  $1;\ x,\,y,\,z;\ xy,\,yz,\,xz,\,x^2-y^2,\,3z^2-1$, so $E$ is a quadratic function of the normal. Because the albedo of the skin changes much less over the face than the
+  painted light, the nine coefficients $L_{lm}$ are found by least squares over all texels $i$:
+  $$
+  \min_{L}\;\sum_i\Bigl(c_i-\sum_{l,m}L_{lm}\,Y_{lm}(\mathbf n_i)\Bigr)^2 ,
+  $$
+  a linear system with nine unknowns. The albedo is then $a=c/(V\,E(\mathbf n))$.
+
+  </details>
+
+* **Pores and relief.** The pores are procedural, inspired by [this video](https://www.youtube.com/watch?v=oD2tz_738GQ), which builds them with a **Voronoi texture** in the shader.
+  Noise textures add a fine and a coarse relief. The pattern is masked so that it stays off the eyes, and it is baked into the albedo and the **normal map**.
+  The redness of the cheeks and the freckles are baked in as well.
+* **Roughness.** A painted roughness map: a glossier T-zone (nose, forehead and chin) and drier cheeks, temples and jaw.
+* **Shape.** The brow ridge was moved forward with a smooth falloff (also in the shape keys of the face), and the eyebrow strands were re-attached to the new surface.
+
+### Lips
+
+On the Meshy model the lips were only a colour in the skin texture, a flat, dry pink. They are now their own mesh with front-projected UVs and their own maps:
+
+* **Colour:** the skin texture, with the lip texels recoloured to a warm rose.
+* **Gloss:** the roughness is halved, which gives a moist sheen.
+* **Lip lines:** a **bump map** of fine vertical lines that fade out at the border of the lips.
+* **Border:** the colour, gloss and lines end on a smooth outline, so the jagged border of the lip mesh takes the skin colour. Lips and skin share a subsurface `group`,
+  so light passes between them and there is no visible seam.
+
+### Headscarf and shirt
+
+* **Headscarf.** Seams welded and wrinkles added in Blender, Meshy artifacts painted out, and the normal map of the Poly Haven
+  [Rough Linen](https://polyhaven.com/a/rough_linen) texture repeated over it.
+* **Shirt.** The height map of the Poly Haven [Cotton Jersey](https://polyhaven.com/a/cotton_jersey) texture as a **bump map**, baked at its real size
+  into the shirt part of the clothing atlas.
+
+# Environment mapping
+
+An **environment map** is a 360° HDR photograph of the surroundings (an HDRI). It lights the scene from all directions, as if the scene stood in the place where the photo was taken,
+and rays that leave the scene see it as the background.
+
+**What has to be computed.** The environment is light that comes from infinitely far away, so it only depends on the direction, $L_\mathrm{env}(\omega)$. When a path reaches a surface point $\mathbf{p}$,
+the light that the environment reflects towards the camera is the reflection integral over the directions that are not blocked by the scene,
+
+$$
+L_o(\mathbf{p},\omega_o)=\int_{\Omega} f(\mathbf{p},\omega_i,\omega_o)\,L_\mathrm{env}(\omega_i)\,V(\mathbf{p},\omega_i)\,\cos\theta_i\,\mathrm{d}\omega_i ,
+$$
+
+with the visibility $V$ (1 if the ray $\mathbf{p}+t\,\omega_i$ leaves the scene, 0 otherwise).
+
+**Comparison with the rendering equation.** The rendering equation gives the light leaving $\mathbf{p}$ as its emission plus the reflected incoming light,
+
+$$
+L_o(\mathbf{p},\omega_o)=L_e(\mathbf{p},\omega_o)+\int_{\Omega} f(\mathbf{p},\omega_i,\omega_o)\,L_i(\mathbf{p},\omega_i)\,\cos\theta_i\,\mathrm{d}\omega_i ,
+\qquad L_i(\mathbf{p},\omega_i)=L_o\bigl(\mathbf{r}(\mathbf{p},\omega_i),-\omega_i\bigr),
+$$
+
+where the incoming light is the outgoing light of the first surface $\mathbf{r}(\mathbf{p},\omega_i)$ that the ray hits. Without an environment map, a ray that hits nothing
+brings no light, $L_i=0$, and all light starts at the emitters of the scene. The environment map changes only this case: a ray that leaves the scene brings $L_\mathrm{env}(\omega_i)$.
+So the incoming light becomes
+
+$$
+L_i(\mathbf{p},\omega_i)=\begin{cases} L_o\bigl(\mathbf{r}(\mathbf{p},\omega_i),-\omega_i\bigr) & \text{if the ray hits a surface } (V=0),\\ L_\mathrm{env}(\omega_i) & \text{if it leaves the scene } (V=1),\end{cases}
+$$
+
+and the integral above is the part of the rendering equation that comes from the environment directly; the light it brings after more bounces is the first case, handled by the
+path tracer as usual. Compared with an area light, the environment is infinitely far away: its radiance depends only on the direction, not on the point $\mathbf{p}$, so there is no
+distance and no $\cos\theta/r^2$ conversion from area to solid angle, and it is sampled directly by direction.
+
+A Monte Carlo estimator with $N$ directions drawn from a density $p(\omega)$ is
+
+$$
+\hat L_o=\frac1N\sum_{k=1}^{N}\frac{f(\omega_k)\,L_\mathrm{env}(\omega_k)\,V(\omega_k)\cos\theta_k}{p(\omega_k)} ,
+$$
+
+which is unbiased for any $p$ that is non-zero wherever the integrand is non-zero. Its variance depends on how well $p$ follows the integrand: the closer $p$ is to the shape of $f\,L_\mathrm{env}\cos\theta$,
+the smaller the variance. BSDF sampling ($p\propto f\cos\theta$) ignores $L_\mathrm{env}$, which is a bad choice when most of the light comes from a tiny sun; sampling $p\propto L_\mathrm{env}$ makes the
+ratio $L_\mathrm{env}/p$ constant, so the remaining variance only comes from $f\cos\theta$ and from $V$.
+
+**Emitter** (`<emitter type="envmap">`, `src/envmap.cpp`). The image is equirectangular (latitude-longitude, 2:1, $W\times H$ pixels). In the local frame of the map ($+y$ up), a direction with
+polar angle $\theta\in[0,\pi]$ (from the up axis) and azimuth $\phi\in[0,2\pi)$ and the image coordinates $(u,v)\in[0,1]^2$ are related by
+
+$$
+\omega=(\sin\theta\sin\phi,\ \cos\theta,\ -\sin\theta\cos\phi),\qquad u=\frac{\phi}{2\pi},\quad v=\frac{\theta}{\pi},
+$$
+
+and back: $\theta=\arccos\omega_y$, $\phi=\operatorname{atan2}(\omega_x,-\omega_z)$ (shifted into $[0,2\pi)$).
+Pixel column $c=\lfloor uW\rfloor$, row $r=\lfloor vH\rfloor$ (row 0 is the zenith). `toWorld` rotates the map: a world direction is first brought into the map frame with the inverse transform.
+`eval()` interpolates the image bilinearly (columns wrap around in azimuth, rows are clamped at the poles) and multiplies it by `scale`.
+
+**The change of variables.** The sampling is done in the image, but the estimator above needs a density *per solid angle*. With $\theta=\pi v$ and $\phi=2\pi u$, the solid angle element is
+
+$$
+\mathrm{d}\omega=\sin\theta\,\mathrm{d}\theta\,\mathrm{d}\phi=\sin\theta\cdot\pi\,\mathrm{d}v\cdot2\pi\,\mathrm{d}u=2\pi^2\sin\theta\,\mathrm{d}u\,\mathrm{d}v ,
+$$
+
+i.e. $2\pi^2\sin\theta$ is the Jacobian of the map from the image coordinates $(u,v)$ to directions: $2\pi^2$ from stretching $u,v$ to the angles $\phi=2\pi u$, $\theta=\pi v$,
+and $\sin\theta$ from the spherical coordinates. So a density $p_{uv}(u,v)$ in the image corresponds to the density
+
+$$
+p(\omega)=\frac{p_{uv}(u,v)}{2\pi^2\sin\theta}
+$$
+
+per solid angle. The factor $\sin\theta$ says that the pixels near the poles are squeezed into a small solid angle: a whole row at the zenith covers almost nothing of the sphere.
+
+**Importance sampling.** A sunny sky is very uneven: most of its light comes from the small, very bright sun. If the path tracer only follows the BSDF, it almost never hits the small sun, and the image is full of fireflies.
+So the emitter samples directions in proportion to the brightness of the image:
+
+1. **Weights.** Each pixel gets the weight $w(r,c)=\mathrm{lum}(r,c)\,\sin\theta_r$, its luminance times the $\sin\theta$ of its row.
+   The $\sin\theta_r$ cancels the $1/\sin\theta$ of the change of variables, so the density per solid angle follows the brightness, and the
+   squeezed pixels near the zenith are not sampled too often.
+2. **Rows, then columns.** The normalised weights $p(r,c)$ are split into a distribution over the rows, $p(r)=\sum_c p(r,c)$, and one over the columns of each row,
+   $p(c\mid r)=p(r,c)/p(r)$. Both are stored as discrete CDFs (`DiscretePDF`).
+3. **Sampling.** Two uniform numbers pick a row and then a column by inverting the CDFs; what is left of each number places the point uniformly inside the pixel.
+4. **Density.** A pixel covers $1/(WH)$ of the image, so $p_{uv}=p(r,c)\,WH$ and
+
+$$
+p(\omega)=\frac{p(r,c)\,W H}{2\pi^2\sin\theta}.
+$$
+
+`sample()` returns $L_\mathrm{env}(\omega)/p(\omega)$, and `pdf()` evaluates the same formula for any direction (needed for MIS).
+
+![The HDRI with 3000 directions drawn by the importance sampling (top), and the sampling weight w(r,c) on a log scale (bottom). The samples cluster around the sun and the bright sky near it; the dark ground and the zenith (small sin θ) get few samples.](images/extensions/envmap_sampling.png)
+
+**Combining with BSDF sampling (MIS).** Sampling the map alone is bad for glossy and mirror-like surfaces, where the BSDF is much narrower than the light. So `path_mis` and `path_sss` use both
+strategies at every vertex and weight them with the **balance heuristic**. The environment is one of the $N_\mathrm{em}$ emitters of the scene, chosen uniformly for next event estimation, so its
+density as a light sample is $p_\mathrm{em}(\omega)=p(\omega)/N_\mathrm{em}$:
+
+* **light sample** (direction from the map, shadow ray unblocked): contribution $\dfrac{L_\mathrm{env}\,f\cos\theta}{p_\mathrm{em}}\cdot\dfrac{p_\mathrm{em}}{p_\mathrm{em}+p_\mathrm{bsdf}}$,
+* **BSDF sample** whose ray leaves the scene: contribution $\dfrac{L_\mathrm{env}\,f\cos\theta}{p_\mathrm{bsdf}}\cdot\dfrac{p_\mathrm{bsdf}}{p_\mathrm{em}+p_\mathrm{bsdf}}$ (weight 1 after a mirror or a dielectric, which light sampling can never produce).
+
+The two weights of one direction sum to 1, so each direction is counted exactly once; the sun is found by the map, the sharp reflections by the BSDF.
+
+**Validation.** `scenes/project/envmap/validation/plot_envmap.py` rebuilds the sampling tables as `src/envmap.cpp` does. The histograms of 2 million sampled directions
+match the distribution of the rows (left: the peak of the sun at $\theta=83^\circ$, just above the horizon) and of the columns in the sun's row (right) over six orders of magnitude.
+
+![Left: the density of the polar angle θ, p(r)·H/π, from the marginal table (line) against the histogram of 2M samples (dots). Right: the conditional distribution p(c | r) of the sun's row around the sun.](images/extensions/envmap_distributions.png)
+
+<div style="display:flex; gap:6px">
+<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_bsdf16.png" alt="BSDF sampling only, 16 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">BSDF sampling only (<code>path_mats</code>), 16 spp</figcaption></figure>
+<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_mis16.png" alt="Importance sampling of the map + MIS, 16 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">map importance sampling + MIS (<code>path_mis</code>), 16 spp</figcaption></figure>
+<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_ref4096.png" alt="Reference, 4096 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">reference (<code>path_mis</code>), 4096 spp</figcaption></figure>
+</div>
+
+*Three spheres (diffuse, glossy, mirror) under a sunny HDRI. With BSDF sampling only, the diffuse surfaces are full of fireflies, because the sun is rarely hit.*
+
+# Simplified Principled BSDF
+
+The clothes, the headscarf, the beads and the necklace of the Meshy model come with a **metallic-roughness** material (a base colour, a roughness and a metallic map), which Blender renders with
+its Principled BSDF. To get the same look in Nori, I implemented a **simplified Principled BSDF** (`<bsdf type="principled">`, `src/principled.cpp`).
+
+**The idea.** A surface is modelled as two layers: a thin, clear, shiny **coating** that reflects a little light at the surface (the highlight), on top of a **coloured matte base** that scatters
+the rest of the light in all directions (the colour). A metal has no matte base: all its light is reflected at the surface, and the reflection itself is coloured (gold, copper).
+
+Parameter | Meaning | Low value | High value
+----------|---------|-----------|-----------
+`base_color` | colour of the base (or of the reflection, for a metal) | dark | bright
+`roughness` | how rough the surface is at the microscopic level | sharp, mirror-like highlight | wide, dull highlight
+`metallic` | dielectric (plastic, cloth, coral) or metal | coloured base + white highlight | coloured reflection, no base
+`ior`, `specular` | strength of the highlight of a dielectric (Blender's "IOR" and "Specular IOR Level") | weaker | stronger
+
+Each parameter is a constant or a texture. glTF/Meshy maps store roughness in the green and metallic in the blue channel, so the channel of a texture can be chosen.
+
+![The parameters in Nori under a sunny HDRI (`scenes/project/principled_demo/`, 256 spp, denoised). Top: red dielectric, roughness 0 to 1. Middle: gold metal, roughness 0 to 1. Bottom: gold base colour, metallic 0 to 1.](images/extensions/principled_demo.png)
+
+The roughness spreads the reflection of the sun until the red sphere looks matte, while its base colour stays the same. With metallic 1 the white highlight of the yellow plastic turns into a gold reflection with no matte base under it.
+
+**The formula.** All directions are in the local shading frame (normal $=+z$), $\omega_i$ points to the camera side, $\omega_o$ to the light, $\theta$ is measured from the normal,
+and $\mathbf h=(\omega_i+\omega_o)/\|\omega_i+\omega_o\|$ is the half vector. The BSDF is the sum of the two layers:
+
+$$ f(\omega_i,\omega_o)=\underbrace{(1-m)\,\big(1-F_\mathrm{d}(\cos\theta_i)\big)\,\frac{\mathbf c}{\pi}}_{\text{matte base}}\;+\;\underbrace{\frac{D(\mathbf h)\,G(\omega_i,\omega_o)\,\mathbf F(\omega_i\cdot\mathbf h)}{4\cos\theta_i\cos\theta_o}}_{\text{coating (GGX microfacets)}}, $$
+
+with the base colour $\mathbf c$, metallic $m$ and roughness $r$. The terms:
+
+* **Roughness.** $\alpha=\max(r^2,10^{-3})$, Blender's convention (the square makes the slider perceptually even; the floor avoids a delta lobe).
+* **Normal distribution (GGX).** The density of microfacet normals; it is normalised so that the projected facet area equals the macro surface, $\int D(\mathbf h)\cos\theta_h\,\mathrm d\omega_h=1$:
+  $$ D(\mathbf h)=\frac{\alpha^2}{\pi\cos^4\theta_h\,\big(\alpha^2+\tan^2\theta_h\big)^2}. $$
+* **Shadowing-masking (Smith, separable).** The fraction of facets visible from both directions, $G=G_1(\omega_i)\,G_1(\omega_o)$ with
+  $$ G_1(\omega)=\frac{2}{1+\sqrt{1+\alpha^2\tan^2\theta}} , $$
+  and $G_1=0$ if $\omega$ sees the back of the facet, $(\omega\cdot\mathbf h)/\cos\theta\le0$.
+* **Fresnel (Schlick).** $\mathbf F(c)=\mathbf F_0+(1-\mathbf F_0)(1-c)^5$ with the reflectance at normal incidence
+  $$ \mathbf F_0=(1-m)\,F_0^\mathrm{d}+m\,\mathbf c,\qquad F_0^\mathrm{d}=\min\!\Big(1,\ \Big(\frac{\eta-1}{\eta+1}\Big)^2\cdot2\,\mathrm{specular}\Big). $$
+  For $\eta=1.5$ and specular $=0.5$ (the defaults), $F_0^\mathrm{d}=0.04$: a dielectric reflects 4% at normal incidence and almost everything at grazing angles. A metal ($m=1$) reflects its own colour.
+* **Layering.** $F_\mathrm{d}(\cos\theta_i)=F_0^\mathrm{d}+(1-F_0^\mathrm{d})(1-\cos\theta_i)^5$ is the scalar Fresnel of the coating. The base only receives the light that the coating transmits, so
+  the albedo of a white dielectric stays $\le1$ instead of $1+$ its highlight.
+
+**Not included: multiple scattering.** The microfacet term only counts light that is reflected by *one* facet. On a rough surface some light hits several facets before it
+leaves, and this light is lost, so very rough metals come out darker than with Blender's *Multiscatter GGX* (the roughest gold spheres in the demo above). In my scene the only rough metal of any size is the gilded frame of
+the icon, far behind Jagna and out of focus; a test render with and without a compensation term for this light looked the same, so I left it out.
+
+**Sampling.** A new direction comes from one of the two lobes; the coating is chosen with probability $q$, and the estimator uses the density of the whole mixture (one-sample MIS over
+the lobes), which keeps it unbiased for any $q\in(0,1)$:
+
+* **Coating:** a facet normal is drawn from $D(\mathbf h)\cos\theta_h$ by inverting its CDF,
+  $$ \tan^2\theta_h=\frac{\alpha^2\,\xi_1}{1-\xi_1},\qquad \phi_h=2\pi\xi_2 , $$
+  and $\omega_i$ is mirrored at it, $\omega_o=2(\omega_i\cdot\mathbf h)\,\mathbf h-\omega_i$. The reflection changes the density by the Jacobian $\mathrm d\omega_h/\mathrm d\omega_o=1/(4\,\omega_o\cdot\mathbf h)$, so
+  $$ p_\mathrm{spec}(\omega_o)=\frac{D(\mathbf h)\cos\theta_h}{4\,(\omega_o\cdot\mathbf h)} . $$
+* **Base:** cosine-weighted hemisphere, $p_\mathrm{diff}(\omega_o)=\cos\theta_o/\pi$.
+* **Mixture and weight:**
+  $$ p(\omega_o)=q\,p_\mathrm{spec}(\omega_o)+(1-q)\,p_\mathrm{diff}(\omega_o),\qquad \text{weight}=\frac{f(\omega_i,\omega_o)\cos\theta_o}{p(\omega_o)} . $$
+* **Lobe probability:** proportional to the expected energy of each lobe at $\omega_i$, with $s=\overline{\mathbf F(\cos\theta_i)}$ (mean over RGB) and $d=(1-m)\,\overline{\mathbf c}\,(1-s)$:
+  $$ q=\mathrm{clamp}\Big(\frac{s}{s+d},\ 0.1,\ 0.9\Big). $$
+  A dark metal therefore mostly samples its highlight and a matte cloth mostly its base; the clamp keeps both lobes reachable, so neither lobe can produce rare, very bright samples.
+
+Not modelled: sheen, coat, subsurface scattering and transmission.
+
+# Hair BSDF
+
+The eyelashes, eyebrows and hair are thin fibres, and a diffuse or microfacet material makes them look like plastic. Real hair has two highlights, a white one and a coloured one shifted
+along the strand, and light shines through it. I implemented the **hair scattering model of Marschner et al. (2003)** with the improvements of **d'Eon et al. (2011)** and **Chiang et al. (2016)**,
+the model behind Blender's Principled Hair BSDF (Chiang) and pbrt-v3 (`<bsdf type="hair">`, `src/hair.cpp`, `include/nori/hair.h`).
+
+**The fibre.** A hair is modelled as a dielectric cylinder (index of refraction $\eta\approx1.55$) that absorbs light inside. Light that hits it can
+
+* reflect at the surface: lobe **R** ($p=0$), the white highlight;
+* pass through it: lobe **TT** ($p=1$), the light that shines through blond hair seen against the light;
+* reflect once inside it: lobe **TRT** ($p=2$), the second, coloured highlight;
+* bounce more often inside: one more lobe, the **residual lobe** ($p=3$), collects all the remaining paths, so no energy is lost.
+
+![The cross-section of a fibre: the paths of the lobes R, TT and TRT for a ray that hits at the offset h (left), and the side view with the cuticle scales tilted by α, which shift R and TRT to different places along the hair (right).](images/extensions/hair_lobes.svg)
+
+**Angles.** In the local frame of the fibre, $x$ runs along the hair and $y,z$ span the cross-section. A direction is given by its **longitudinal angle** $\theta\in[-\frac\pi2,\frac\pi2]$
+(from the plane perpendicular to the fibre, $\sin\theta=\omega_x$) and its **azimuth** $\phi$ around the fibre. The ray hits the fibre at the **offset** $h\in[-1,1]$ across its width, at the angle
+$\gamma_o=\arcsin h$ to the surface normal (in the cross-section). Inside, the light travels at the refracted angles $\theta_t$ (along the fibre) and $\gamma_t$ (in the cross-section).
+
+<details><summary>Details: the refracted angles $\theta_t$, $\gamma_t$</summary>
+
+$$ \sin\theta_t=\frac{\sin\theta_o}{\eta},\qquad \gamma_t=\arcsin\frac{h}{\eta'},\qquad \eta'=\frac{\sqrt{\eta^2-\sin^2\theta_o}}{\cos\theta_o}, $$
+
+where $\eta'$ (Bravais' index) is the index of refraction that the projection of the ray into the cross-section sees.
+
+</details>
+
+![The angles of the hair model, for the direction towards the camera $\omega_o$ (blue) and towards the light $\omega_i$ (orange). Left, side view ($x$ along the hair): the longitudinal angles $\theta_o$ and $\theta_i$, measured from the plane perpendicular to the fibre; $M_p(\theta_o,\theta_i)$ is largest near the mirror angle $\theta_i=-\theta_o$. Right, cross-section ($y,z$): the two directions projected into it, and the azimuth difference $\phi=\phi_i-\phi_o$ used by $N_p$; the camera ray hits at the offset $h$, at the angle $\gamma_o$ to the normal, and continues inside at $\gamma_t$ (both used by $A_p$ and $\Phi$).](images/extensions/hair_angles.svg)
+
+**Where the hair BSDF fits in the rendering equation.** At a point $\mathbf p$ on a strand, the light that leaves towards the camera is
+
+$$ L_o(\mathbf p,\omega_o)=L_e(\mathbf p,\omega_o)+\int_{S^2}\underbrace{f_\mathrm{hair}(\omega_o,\omega_i)\,|\cos\theta_i|}_{\text{the hair BSDF: }\sum_p M_p\,A_p\,N_p}\;L_i(\mathbf p,\omega_i)\;\mathrm d\omega_i . $$
+
+The hair BSDF is the part under the brace: it says how much of the light arriving from $\omega_i$ the fibre sends towards $\omega_o$. Compared with the BSDF of a surface, two things change:
+
+* the integral runs over the **whole sphere** $S^2$, not a hemisphere: light also goes *through* the fibre (TT) and leaves on the other side;
+* the cosine is $\cos\theta_i$, measured from the plane perpendicular to the fibre (not from a surface normal): it is the projected width of the cylinder seen from $\omega_i$.
+
+The emitted light $L_e$ is zero for hair, and the incoming light $L_i$ is what the path tracer estimates (next event estimation and BSDF sampling, as for any other material).
+
+**The scattering function.** Following Marschner, the scattering separates into a longitudinal and an azimuthal part per lobe:
+
+$$ f(\omega_o,\omega_i)\,|\cos\theta_i| \;=\; \sum_{p=0}^{3} M_p(\theta_o,\theta_i)\;A_p(\theta_o,h)\;N_p(\phi_i-\phi_o). $$
+
+`eval()` returns this product, the BSDF already multiplied by the cosine, so the integrator must not multiply by it again. Only `path_sss`, the integrator of the final scene, supports the hair BSDF.
+
+* **Longitudinal scattering $M_p$** (d'Eon et al. 2011): how the light spreads **along** the fibre.
+  * *The mirror cone.* A smooth cylinder reflects light that arrives at the angle $\theta_o$ to the plane perpendicular to the fibre at the same angle on the other side, $\theta_i=-\theta_o$,
+    whatever the position around the fibre. All these directions form a cone around the hair, so $M_p$ only depends on the two angles $\theta_o,\theta_i$ (the position around the fibre is $N_p$'s job).
+  * *Roughness spreads the cone.* A real hair is rough, so the light spreads around the cone: $M_p$ is largest at $\theta_i=-\theta_o$ and falls off away from it,
+    $$ M_p(\theta_o,\theta_i)=\frac{1}{2v_p\sinh(1/v_p)}\;\exp\!\Big(-\frac{\sin\theta_i\sin\theta_o}{v_p}\Big)\;I_0\!\Big(\frac{\cos\theta_i\cos\theta_o}{v_p}\Big). $$
+    The variance $v_p$ of lobe $p$, set by the roughness $\beta_m$, is the width of the spread (small: a sharp highlight, large: a broad sheen). The formula is a Gaussian on the
+    sphere around the mirror direction, averaged over the whole cone: the $\exp$ and the modified Bessel function $I_0$ (the average of $e^{a\cos\phi}$ over a full turn)
+    give the **shape**, which depends on $\theta_i$ and $\theta_o$. The factor $1/(2v_p\sinh(1/v_p))$ is a constant that depends only on the roughness; it makes $M_p$
+    **normalised**: integrated over all directions it gives exactly 1 for every roughness, so, unlike with Marschner's original Gaussian, rough hair neither gains nor loses light.
+
+    ![What $M_p$ computes, in three steps. 1: a smooth fibre mirrors the camera direction $\omega_o$ into all directions with $\theta_i=-\theta_o$, one for each azimuth $\phi$ around the fibre: the mirror cone. 2: roughness spreads each of these directions by a Gaussian on the sphere of width $v$, so the cone becomes a soft band. 3: for a light direction $\omega_i$, $M_p$ adds up how close $\omega_i$ is to every direction of the cone, over a full turn of $\phi$; this average is the Bessel function $I_0$, and the constant in front makes the total over the sphere 1.](images/extensions/hair_cone.svg)
+
+  * *Cuticle tilt moves the cones.* The surface of a hair is covered with small scales, tilted like roof tiles by $\alpha\approx2^\circ$ towards the tip. A tilted surface tilts the mirror,
+    so each lobe's cone is shifted: R reflects off the tilted surface, which doubles the tilt ($-2\alpha$); TT is bent at the entry and at the exit, which mostly cancel ($+\alpha$);
+    TRT is bent at the entry, the reflection inside and the exit ($+4\alpha$, the other way than R). This is why the **white** highlight (R) and the **coloured** one (TRT) appear at
+    different places along the hair.
+* **Azimuthal scattering $N_p$:** where the light goes around the fibre. For a smooth cylinder, lobe $p$ leaves at the exact angle
+  $$ \Phi(p,h)=-2\gamma_o+p\,(\pi+2\gamma_t): $$
+  the surface turns the ray by $-2\gamma_o$ (for R, the mirror reflection), and every pass through the fibre adds the same turn $\pi+2\gamma_t$,
+  since in a circle every chord at the angle $\gamma_t$ is the same. At $h=0$ this gives $\Phi=p\pi$: R goes straight back, TT straight through, TRT back again. The radial roughness $\beta_n$ blurs this with a bell-shaped logistic distribution around $\Phi(p,h)$, trimmed to $[-\pi,\pi]$;
+  the residual lobe is uniform, $N_3=1/2\pi$.
+
+  <details><summary>Details: the trimmed logistic $N_p$</summary>
+
+  $$ N_p(\phi)=\frac{\ell(\phi-\Phi(p,h);\,s)}{\int_{-\pi}^{\pi}\ell(x;\,s)\,\mathrm dx},\qquad \ell(x;s)=\frac{e^{-|x|/s}}{s\,(1+e^{-|x|/s})^2}, $$
+  with $s$ the width set by the radial roughness $\beta_n$. It looks like a Gaussian, but its integral has a closed form, so it can be sampled exactly by inverting it.
+
+  </details>
+
+  ![$N_p$ around the fibre, in the cross-section, for a camera ray that hits at $h=0.5$ (`scenes/project/hair_demo/plot_hair_np.py`). Each lobe is centred on its exact exit angle $\Phi(p,h)$ (dashed): R goes back to the side the ray came from (above the camera ray), TT goes through to the other side, TRT also goes back to the side the ray came from (below the camera ray); the residual lobe is uniform (dotted). With a small radial roughness (left) the lobes are narrow, with the radial roughness of the final scene (right) they are wide and overlap. Each panel is scaled to fit.](images/extensions/hair_np.png)
+
+* **Attenuation $A_p$:** how much light survives the path. A path is a chain of events, and $A_p$ is the product of what each event lets through. Only two kinds of events happen:
+  * **at the surface** (Fresnel): a fraction $F=F_r(\cos\theta_o\cos\gamma_o,\ \eta)$ is reflected and $1-F$ goes through. The same $F$ holds for a reflection *inside* the fibre, because in a
+    circle the ray always meets the wall at the same angle $\gamma_t$;
+  * **inside, one crossing of the fibre** (Beer–Lambert): the pigment absorbs, and the fraction that survives one crossing is
+    $$ T=\exp\!\Big(-\sigma_a\,\frac{2\cos\gamma_t}{\cos\theta_t}\Big), $$
+    where $2\cos\gamma_t$ is the length of the chord in the cross-section and $1/\cos\theta_t$ adds the tilt along the hair. Every crossing has the same length, so every crossing multiplies by the same $T$.
+
+Multiplying along each path gives the lobes:
+
+Lobe | Events | $A_p$
+-----|--------|------
+R | reflect at the surface | $A_0=F$ (never enters: no absorption, so the highlight stays white)
+TT | enter, cross, exit | $A_1=(1-F)\cdot T\cdot(1-F)=(1-F)^2\,T$
+TRT | enter, cross, reflect inside, cross, exit | $A_2=(1-F)\cdot T\cdot F\cdot T\cdot(1-F)=(1-F)^2\,T^2F$ (absorbed twice: more coloured than TT)
+
+Each further path adds one more reflection inside and one more crossing, so it is the previous one times $TF$: $A_2\,TF,\ A_2(TF)^2,\ \dots$ Instead of cutting these off,
+the residual lobe sums all of them. No light is lost this way: for a fibre that does not absorb ($T=1$), $A_0+A_1+A_2+A_3=1$.
+
+<details><summary>Details: the residual lobe $A_3$</summary>
+
+Since $TF<1$, the geometric series has a closed form:
+$$ A_3=A_2\,TF+A_2\,(TF)^2+A_2\,(TF)^3+\dots=\frac{A_2\,TF}{1-TF}. $$
+
+</details>
+
+**What each lobe does.** All three factors depend on the lobe $p$, because each lobe is a different path of the light through the fibre:
+
+Lobe | Path | $A_p$ (how much survives) | $N_p$ (around the fibre) | $M_p$ (along the hair) | In the image
+-----|------|-------------------------|-------------------------|------------------------|-------------
+R, $p=0$ | reflected | $F$, no absorption | back to the side it came from | width from roughness, shift $-2\alpha$ | **white** highlight
+TT, $p=1$ | through | $(1-F)^2T$ | **through**, to the other side | narrower than R, shift $+\alpha$ | **glow** when lit from behind
+TRT, $p=2$ | in, reflected, out | $(1-F)^2T^2F$ | back to the side it came from, wider | wider than R, shift $+4\alpha$ | **coloured** highlight, offset from R
+residual, $p=3$ | longer paths | their sum | uniform | as wide as TRT | soft colour (light hair)
+
+
+**Colour.** The colour of the hair is only its absorption $\sigma_a$ (per RGB channel). As in Blender, it can be given in three ways:
+
+* **melanin** concentration $c$ and redness $r$: $\sigma_a=q\,(1-r)\,\sigma_\mathrm{eu}+q\,r\,\sigma_\mathrm{pheo}$ with $q=-\ln(1-c)$, where $\sigma_\mathrm{eu}$ is the absorption of eumelanin (brown-black) and
+  $\sigma_\mathrm{pheo}$ of pheomelanin (red-yellow). Little melanin gives blond hair, much gives black. This is what the final scene uses;
+* a **colour** $c$ that the hair should have after many bounces (Chiang's fit): $\sigma_a=\big(\ln c\,/\,d(\beta_n)\big)^2$, where $d$ is a polynomial fit in the radial roughness.
+  In my renders it is only used in reverse, to give the hair a colour in the albedo image for the denoiser;
+* $\sigma_a$ directly.
+
+**Sampling.** `sample()` follows the factorisation of $f$:
+
+1. a lobe $p$, with a probability proportional to how much light it carries ($A_p$);
+2. the longitudinal angle $\theta_i$, exactly from $M_p$;
+3. the azimuth $\phi_i$, around the exit angle $\Phi(p,h)$ from the trimmed logistic (uniform for the residual lobe).
+
+The pdf is the mixture over all lobes, $p(\omega_i)=\sum_p\rho_p\,M_p\,N_p$, so a direction that several lobes can produce is weighted correctly, and the sample weight is $f\,|\cos\theta_i|/p$.
+
+<details><summary>Details: the sampling formulas</summary>
+
+1. the lobe probability is $\rho_p=\bar A_p/\sum_k\bar A_k$, with $\bar A_p$ the luminance of $A_p$;
+2. d'Eon's exact sampling of $M_p$: $\cos\theta=1+v_p\ln\!\big(\xi_1+(1-\xi_1)e^{-2/v_p}\big)$ is the angle to the tilted mirror direction, and
+   $\sin\theta_i=-\cos\theta\,\sin\theta_o'+\sin\theta\,\cos(2\pi\xi_2)\cos\theta_o'$;
+3. $\phi_i=\phi_o+\Phi(p,h)+x$, with $x$ drawn from the trimmed logistic by inverting its CDF.
+
+Nori's samplers give two random numbers per bounce, but this needs four: the lobe choice is rescaled into the azimuth number, and the two longitudinal numbers come from the even and odd bits of the second one (as in pbrt).
+
+</details>
+
+**Parameters**, as in Blender: `roughness` ($\beta_m$), `radial_roughness` ($\beta_n$), `ior` ($\eta$), the cuticle angle `alpha`, and the colour as `melanin` (+ `melanin_redness`), `color` or `sigma_a`.
+
+![Hair swatches over an invisible rod under a sunny HDRI (`scenes/project/hair_demo/`, 900 strands each, 64 spp, denoised). Top: melanin 0.05 to 0.9, roughness 0.3. Bottom: melanin 0.2, roughness 0.1 to 0.6.](images/extensions/hair_demo.png)
+
+With more melanin the absorption grows and the hair goes from platinum blond to black: light hair is bright because most of its light is TT and TRT, which pass through the fibre, while dark hair keeps only the white surface reflection R. At low roughness the highlights are narrow bands (narrow $M_p$), and they widen and fade as the roughness grows.
+
+**On triangles.** The hair model describes a cylinder, but Nori has no cylinder or curve shape: it only intersects triangle meshes (and spheres).
+A hair primitive could be added as a new shape, but it is a project of its own: a ray–curve intersection for curved, tapered strands and a BVH over
+millions of short segments (pbrt and Embree have dedicated curve primitives for this). Blender also exports the hair as a mesh, so I kept triangles:
+every strand is a thin, flat ribbon, and the curvature of the fibre comes from the texture coordinates instead of the geometry.
+Each ribbon gets texture coordinates along ($u$) and across ($v$) the strand; with `strand_frame` the shading frame follows the strand (its direction becomes the
+fibre axis $x$ of the hair model), and a hit at $v$ gets the offset $h=2v-1$, the place where it would have hit the round fibre, as pbrt does for flat curves.
+
+![A flat ribbon in place of a round fibre (`scenes/project/hair_demo/make_hair_ribbon_svg.py`). 1: camera rays hit a real fibre at the offset $h\in[-1,1]$, evenly across its width. 2: the ribbon has the same width; a hit at $v$ gets $h=2v-1$, and the hair BSDF computes as if the surface were curved there. 3: the shading frame along the strand, $s$ from $u$ and $t$ from $v$.](images/extensions/hair_ribbon.svg)
+
+This is exact for what the BSDF needs: the offsets $h$ of the hits are spread evenly over $[-1,1]$, as for a real fibre, and the strand direction is the true one.
+It is approximate for rays that meet the ribbon at an angle: a ribbon looks narrower from the side (by the cosine of the angle) and almost vanishes edge-on, while a round fibre
+looks the same from every side, so a strand lit from the side casts a slightly thinner shadow. pbrt turns its flat curves to face every ray; my ribbons have one fixed orientation.
+The strands are much thinner than a pixel and thousands of them overlap, so the difference is small, which the comparison with pbrt below confirms.
+
+The hair is split into five groups with slightly different colours, so that it does not look like one flat colour; the eyelashes are dark (melanin 0.92).
+
+**Comparison with pbrt.** pbrt-v4 implements the same model (its `hair` material), so I rendered the same blond swatch in both: the same 900 ribbons with the same texture
+coordinates, the parameters of the blond hair of the final scene (melanin 0.09, redness 0.5, roughness 0.35, radial roughness 0.5), a light in front and one behind the hair. The highlights sit at the same places and the light from behind shines through the hair in both. pbrt is slightly brighter.
+
+![The same blond swatch in Nori (left) and pbrt-v4 (right), 256 spp, not denoised.](images/extensions/hair_nori_vs_pbrt.png)
+
+# Other extensions
+
+Smaller additions that I needed for the eyes:
+
+* **Mix BSDF with a mask** (`<bsdf type="mix">`, `src/mix.cpp`), like Blender's Mix Shader with a Color Ramp in front of its factor. The eyeball is one mesh: a mask along the eye axis
+  and a two-stop ramp choose between the white sclera and the clear cornea, as in my Blender material. The path tracers pick one of the two BSDFs at each hit with the probability of the mask (unbiased).
+* **Shadow-transparent cornea** (`shadow_transparent` of the dielectric, `src/dielectric.cpp`, `src/scene.cpp`). The cornea is glass, so a shadow ray towards a light would stop on it and the iris behind it
+  would stay black. With this option, shadow rays and rays from rough surfaces pass straight through the thin cornea, weighted by its Fresnel transmittance, so the iris gets direct light.
+
+# References
+
+## Papers and books
+
+1. Matt Jen-Yuan Chiang, Benedikt Bitterli, Chuck Tappan, Brent Burley. 2016. A Practical and Controllable Hair and Fur Model for Production Path Tracing. *Computer Graphics Forum* 35(2) (Eurographics 2016). DOI: [10.1111/cgf.12830](https://doi.org/10.1111/cgf.12830)
+2. Eugene d'Eon, Guillaume Francois, Martin Hill, Joe Letteri, Jean-Marie Aubry. 2011. An Energy-Conserving Hair Reflectance Model. *Computer Graphics Forum* 30(4) (EGSR 2011). DOI: [10.1111/j.1467-8659.2011.01976.x](https://doi.org/10.1111/j.1467-8659.2011.01976.x)
+3. Ralf Habel, Per H. Christensen, Wojciech Jarosz. 2013. Photon Beam Diffusion: A Hybrid Monte Carlo Method for Subsurface Scattering. *Computer Graphics Forum* 32(4), 27–37 (EGSR 2013). DOI: [10.1111/cgf.12148](https://doi.org/10.1111/cgf.12148)
+4. Henrik Wann Jensen, Stephen R. Marschner, Marc Levoy, Pat Hanrahan. 2001. A Practical Model for Subsurface Light Transport. In *Proceedings of SIGGRAPH 2001*, 511–518. DOI: [10.1145/383259.383319](https://doi.org/10.1145/383259.383319)
+5. Stephen R. Marschner, Henrik Wann Jensen, Mike Cammarano, Steve Worley, Pat Hanrahan. 2003. Light Scattering from Human Hair Fibers. *ACM Transactions on Graphics* 22(3), 780–791 (SIGGRAPH 2003). DOI: [10.1145/882262.882345](https://doi.org/10.1145/882262.882345)
+6. Matt Pharr, Wenzel Jakob, Greg Humphreys. *Physically Based Rendering: From Theory to Implementation*. 3rd ed., 2016, Morgan Kaufmann, DOI: [10.1016/C2013-0-15557-2](https://doi.org/10.1016/C2013-0-15557-2); 4th ed., 2023, MIT Press, [pbr-book.org](https://pbr-book.org/4ed/).
+
+## YouTube tutorials
+
+1. Eye modelling tutorial, followed for the 3D eyeballs. [youtu.be/9tU9da6r3pk](https://youtu.be/9tU9da6r3pk)
+2. Eyelash modelling tutorial, followed for the particle eyelashes. [youtu.be/-jw0HlvX--E](https://youtu.be/-jw0HlvX--E)
+3. Procedural skin pores with a Voronoi texture, which inspired the pores of the skin. [youtube.com/watch?v=oD2tz_738GQ](https://www.youtube.com/watch?v=oD2tz_738GQ)
+
+## Models and textures
+
+The sources of the models and textures; each asset with its licence and what I changed is listed in the asset table in [Composing the scene](#tab-composing-the-scene).
+
+1. [Meshy AI](https://www.meshy.ai/): generated the starting 3D models of the bust, the wedding costume, the paper cut-outs and the lace curtain.
+2. [Poly Haven](https://polyhaven.com/) (CC0): the room textures (plaster, wood, floor), the headscarf and shirt fabrics, the grandfather clock, the mirror, the jug,
+   the oil lantern, the winter sky (HDRI), and the *Broken Brick Wall* textures of the bump and normal mapping demo.
+3. [CGTrader](https://www.cgtrader.com/) (free models): the round wooden frame of the holy picture and the dried plant.
+4. [Wikipedia](https://pl.wikipedia.org/wiki/Obraz_Naj%C5%9Bwi%C4%99tszej_Maryi_Panny_Nieustaj%C4%85cej_Pomocy): the image of the holy picture.
+5. [Mozaika Dzieciom](https://mozaikadzieciom.pl/product/tradycyjne-ozdoby-wycinanki/): traditional *wycinanki*, the inspiration for the paper cut-outs.
+6. Etnolina. 2018. *Wianki, chustki i czepce, czyli damskie nakrycia głowy* (Wreaths, headscarves and caps: women's headwear). Magazyn Folkstar, 15 November 2018. Inspiration for the headscarf and the folk costume. [folklorysta.pl](https://folklorysta.pl/damskie-nakrycia-glowy/)
+
+## Software and documentation
+
+1. Intel Open Image Denoise, the denoiser (command-line tool `oidnDenoise`). [openimagedenoise.org](https://www.openimagedenoise.org/)
+2. Mitsuba 3, the reference renderer for the validation of the random walk. [mitsuba-renderer.org](https://www.mitsuba-renderer.org/)
+3. pbrt-v4, used only to render the comparison images of the shell and of the hair. [github.com/mmp/pbrt-v4](https://github.com/mmp/pbrt-v4)
+
+## Use of AI tools
+
+Following the course's [policy on AI tools](https://cgl.ethz.ch/teaching/cg25/www-nori/), these are the AI tools I used and what for:
+
+* **Meshy AI** generated the starting 3D models of the bust, the wedding costume, the paper cut-outs and the lace curtain (see the asset table in [Composing the scene](#tab-composing-the-scene) for what I changed).
+* **Claude** (Anthropic) was my coding and writing assistant. I used it to help implement and debug the renderer features, for the Python and Blender scripts that
+  prepare the assets (converting and exporting meshes, densifying the hair, baking and de-lighting the skin textures), for the validation and plotting scripts and the
+  diagrams in this report, and to edit the text of the report.
+
+<!-- Bootstrap core CSS and JavaScript -->
+
+<link href="../resources/offcanvas.css" rel="stylesheet">
+<link href="../resources/twentytwenty.css" rel="stylesheet" type="text/css" />
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+<script src="../resources/bootstrap.min.js"></script>
+<script src="../resources/jquery.event.move.js"></script>
+<script src="../resources/jquery.twentytwenty.js"></script>
+<!-- <script src="../resources/jquery.twentytwenty.fix.js"></script> -->
+
+<!-- Markdeep: -->
+<!-- Tabs: after Markdeep has rendered the page, every top-level section (# heading) becomes one tab -->
+<style>
+.tab-bar { display: flex; flex-wrap: wrap; gap: 4px; margin: 1.5em 0 1em; border-bottom: 2px solid #bbb;
+           position: sticky; top: 0; background: #fff; z-index: 10; padding-top: 6px; }
+.tab-bar button { font: inherit; font-size: 95%; padding: 6px 14px; cursor: pointer; background: #f2f2f2; color: #333;
+                  border: 1px solid #bbb; border-bottom: none; border-radius: 6px 6px 0 0; margin-bottom: -2px;
+                  flex: 1 1 auto; text-align: center; }
+.tab-bar button:hover { background: #e6e6e6; }
+.tab-bar button.active { background: #fff; font-weight: bold; border-bottom: 2px solid #fff; }
+/* graded features: blue tabs; extensions (not graded): grey tabs */
+.tab-bar button.graded { background: #dbe8f7; border-top: 3px solid #2f6db5; }
+.tab-bar button.extension { background: #e6e6e6; color: #555; border-top: 3px solid #8a8a8a; }
+.tab-bar button.general { background: #d9f0f5; border-top: 3px solid #1f8fa8; }
+.tab-bar button.graded.active, .tab-bar button.extension.active, .tab-bar button.general.active { background: #fff; }
+/* inactive tabs stay laid out (so formulas and sliders get their size) but take no space */
+.tab-panel:not(.active) { height: 0; overflow: hidden; visibility: hidden; }
+@media print {
+  .tab-bar { display: none; }
+  .tab-panel:not(.active) { height: auto; overflow: visible; visibility: visible; }
+}
+</style>
+<script>
+var GRADED = ['tab-subsurface-scattering', 'tab-depth-of-field', 'tab-images-as-textures', 'tab-intel-open-image-denoise',
+              'tab-bump-and-normal-mapping', 'tab-rendering-using-the-euler-cluster', 'tab-modeling-meshes'];
+var GENERAL = ['tab-overview', 'tab-composing-the-scene', 'tab-references'];
+var EXTENSIONS = ['tab-environment-mapping', 'tab-simplified-principled-bsdf', 'tab-hair-bsdf', 'tab-other-extensions'];
+function buildTabs() {
+    /* Markdeep wraps every # section in <section class="h1-section">: each of them becomes a tab */
+    var panels = Array.prototype.slice.call(document.querySelectorAll('section.h1-section'));
+    if (!panels.length) return;
+    var bar = document.createElement('div'), buttons = [];
+    bar.className = 'tab-bar';
+    panels[0].parentNode.insertBefore(bar, panels[0]);
+    panels.forEach(function (p) { p.classList.add('tab-panel'); });
+    var slug = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+    panels.forEach(function (p, i) {
+        var h = p.querySelector('h1'), name = h ? h.textContent.trim() : 'Section ' + (i + 1);
+        p.id = 'tab-' + slug(name);
+        var b = document.createElement('button');
+        b.textContent = name;
+        if (GRADED.indexOf(p.id) >= 0) b.classList.add('graded');
+        if (EXTENSIONS.indexOf(p.id) >= 0) b.classList.add('extension');
+        if (GENERAL.indexOf(p.id) >= 0) b.classList.add('general');
+        b.onclick = function () { showTab(i, true); };
+        bar.appendChild(b);
+        buttons.push(b);
+    });
+    function showTab(i, user) {
+        panels.forEach(function (p, j) { p.classList.toggle('active', i === j); buttons[j].classList.toggle('active', i === j); });
+        if (user) {
+            history.replaceState(null, '', '#' + panels[i].id);
+            if (bar.getBoundingClientRect().top < 0) bar.scrollIntoView();
+        }
+        $(window).trigger('resize');   /* the before/after sliders measure their size on resize */
+    }
+    /* links of the form #tab-<name> switch tabs (e.g. from the overview table) */
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#tab-"]');
+        if (!a) return;
+        for (var i = 0; i < panels.length; ++i)
+            if ('#' + panels[i].id === a.getAttribute('href')) { e.preventDefault(); showTab(i, true); }
+    });
+    var start = 0;
+    panels.forEach(function (p, i) { if ('#' + p.id === location.hash) start = i; });
+    showTab(start, false);
+}
+var markdeepOptions = {onLoad: function() {
+    buildTabs();
+    $(".twentytwenty-container").twentytwenty({default_offset_pct: 0.5, move_slider_on_hover: true, placeholder: '../resources/nori.png'});
+}, tocStyle:'none'};
+</script>
+<script src="https://morgan3d.github.io/markdeep/latest/markdeep.min.js?" charset="utf-8"></script>
+<script>window.alreadyProcessedMarkdeep||(document.body.style.visibility="visible")</script>

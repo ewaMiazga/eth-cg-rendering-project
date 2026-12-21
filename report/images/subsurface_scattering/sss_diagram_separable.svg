@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470">
+<style>text{font-family:Helvetica,Arial,sans-serif;font-size:13px;fill:#222}.s{font-size:12px;fill:#666}.b{font-weight:bold}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<defs>
+  <marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#333"/></marker>
+  <marker id="m1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c0392b"/></marker>
+  <marker id="m3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f6fb2"/></marker>
+  <marker id="mg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#aaa"/></marker>
+  <radialGradient id="glow" cx="560" cy="200" r="330" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#e2a07a" stop-opacity="0.95"/>
+    <stop offset="0.35" stop-color="#eebc9c" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#f6e3d4" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="under"><rect x="0" y="200" width="860" height="170"/></clipPath>
+</defs>
+<!-- medium -->
+<rect x="0" y="200" width="860" height="170" fill="#f6e3d4"/>
+<circle cx="560" cy="200" r="330" fill="url(#glow)" clip-path="url(#under)"/>
+<g clip-path="url(#under)" fill="none" stroke="#b9805f" stroke-dasharray="3 5" opacity="0.7">
+  <circle cx="560" cy="200" r="90"/><circle cx="560" cy="200" r="190"/><circle cx="560" cy="200" r="310"/>
+</g>
+<line x1="0" y1="200" x2="860" y2="200" stroke="#a66" stroke-width="2"/>
+<text x="12" y="360" class="s">translucent medium: light entering at p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan> spreads out under the surface, equally in every direction along it</text>
+
+<!-- entry at pi (right) -->
+<circle cx="560" cy="200" r="6" fill="#1f6fb2"/><text x="552" y="225">p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan></text>
+<line x1="690" y1="70" x2="565" y2="194" stroke="#1f6fb2" stroke-width="2.5" marker-end="url(#m3)"/>
+<text x="680" y="62" style="fill:#1f6fb2">incoming light, direction ω<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan></text>
+<line x1="560" y1="200" x2="435" y2="80" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mg)"/>
+<text x="452" y="78" class="s">reflected: F<tspan dy="3" font-size="10">r</tspan><tspan dy="-3">​</tspan></text>
+<line x1="560" y1="200" x2="560" y2="120" stroke="#999" stroke-dasharray="2 3"/>
+<path d="M560,150 A50,50 0 0 1 595.4,164.6" fill="none" stroke="#1f6fb2"/><text x="584" y="140" style="fill:#1f6fb2">θ<tspan dy="3" font-size="10">i</tspan><tspan dy="-3">​</tspan></text>
+
+<!-- exit at po (left) -->
+<circle cx="250" cy="200" r="6" fill="#c0392b"/><text x="242" y="225">p<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan></text>
+<line x1="252" y1="194" x2="140" y2="62" stroke="#c0392b" stroke-width="2.5" marker-end="url(#m1)"/>
+<text x="40" y="52" style="fill:#c0392b">to the camera, direction ω<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan></text>
+<line x1="250" y1="200" x2="250" y2="120" stroke="#999" stroke-dasharray="2 3"/>
+<path d="M250,150 A50,50 0 0 0 218,162" fill="none" stroke="#c0392b"/><text x="208" y="146" style="fill:#c0392b">θ<tspan dy="3" font-size="10">o</tspan><tspan dy="-3">​</tspan></text>
+
+<!-- r -->
+<line x1="256" y1="185" x2="552" y2="185" stroke="#7d3cb5" stroke-width="1.5" marker-end="url(#m)"/>
+<line x1="554" y1="185" x2="258" y2="185" stroke="#7d3cb5" stroke-width="1.5" marker-end="url(#m)"/>
+<text x="350" y="178" style="fill:#7d3cb5">r = ‖p<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan> − p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>‖</text>
+
+<!-- labels of the three factors -->
+<text x="40" y="270" style="fill:#c0392b" class="b">(1 − F<tspan dy="3" font-size="10">r</tspan><tspan dy="-3">​</tspan>(cos θ<tspan dy="3" font-size="10">o</tspan><tspan dy="-3">​</tspan>))</text>
+<text x="40" y="288" class="s">share that leaves through</text><text x="40" y="303" class="s">the boundary at p<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan></text>
+<text x="330" y="270" style="fill:#7d3cb5" class="b">S<tspan dy="3" font-size="10">p</tspan><tspan dy="-3">​</tspan>(r)</text>
+<text x="330" y="288" class="s">radial profile: depends only</text><text x="330" y="303" class="s">on the distance (photon beam diffusion)</text>
+<text x="660" y="270" style="fill:#1f6fb2" class="b">S<tspan dy="3" font-size="10">w</tspan><tspan dy="-3">​</tspan>(ω<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>) = (1 − F<tspan dy="3" font-size="10">r</tspan><tspan dy="-3">​</tspan>(cos θ<tspan dy="3" font-size="10">i</tspan><tspan dy="-3">​</tspan>)) / (c π)</text>
+<text x="660" y="288" class="s">share that enters at p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>,</text><text x="660" y="303" class="s">depends only on ω<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan></text>
+
+<!-- formula -->
+<rect x="10" y="385" width="840" height="75" rx="6" fill="#fafafa" stroke="#ddd"/>
+<text x="24" y="412" font-size="15">S(p<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan>, ω<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan>, p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>, ω<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>)  ≈  <tspan style="fill:#c0392b">(1 − F<tspan dy="3" font-size="10">r</tspan><tspan dy="-3">​</tspan>(cos θ<tspan dy="3" font-size="10">o</tspan><tspan dy="-3">​</tspan>))</tspan>  ·  <tspan style="fill:#7d3cb5">S<tspan dy="3" font-size="10">p</tspan><tspan dy="-3">​</tspan>(‖p<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan> − p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>‖)</tspan>  ·  <tspan style="fill:#1f6fb2">S<tspan dy="3" font-size="10">w</tspan><tspan dy="-3">​</tspan>(ω<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan>)</tspan></text>
+<text x="24" y="440" class="s">The full BSSRDF depends on two points and two directions. The separable form splits it into three independent factors: the exit, the distance and the entry.</text>
+</svg>

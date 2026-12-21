@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" font-family="Helvetica, Arial, sans-serif" font-size="16">
+  <rect width="960" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker>
+    <marker id="t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e9e4f"/></marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e07b00"/></marker>
+  </defs>
+
+  <!-- 1: the triangle in the texture -->
+  <text x="155" y="28" text-anchor="middle" font-weight="bold" font-size="18">1. Triangle in the texture</text>
+  <g stroke="#555" stroke-width="1.5" marker-end="url(#k)">
+    <line x1="40" y1="260" x2="285" y2="260"/>
+    <line x1="40" y1="260" x2="40" y2="55"/>
+  </g>
+  <text x="285" y="282" text-anchor="end" fill="#555">u</text>
+  <text x="26" y="62" fill="#555">v</text>
+  <path d="M80,225 L240,205 L120,95 Z" fill="#c8644a" fill-opacity="0.18" stroke="#333" stroke-width="2"/>
+  <g stroke="#333" stroke-width="2" marker-end="url(#k)">
+    <line x1="80" y1="225" x2="234" y2="206"/>
+    <line x1="80" y1="225" x2="117" y2="101"/>
+  </g>
+  <text x="70" y="244" font-size="15">p₀</text>
+  <text x="246" y="210" font-size="15">p₁</text>
+  <text x="108" y="86" font-size="15">p₂</text>
+  <text x="165" y="236" font-size="15" fill="#333">Δ₁</text>
+  <text x="76" y="160" font-size="15" fill="#333">Δ₂</text>
+  <text x="155" y="312" text-anchor="middle" font-size="15" fill="#444">uv differences Δ₁, Δ₂ of the corners</text>
+
+  <line x1="318" y1="45" x2="318" y2="310" stroke="#ddd" stroke-width="1.5"/>
+
+  <!-- 2: the same triangle on the mesh, with its tangent frame -->
+  <text x="480" y="28" text-anchor="middle" font-weight="bold" font-size="18">2. Same triangle on the mesh</text>
+  <path d="M345,250 L590,232 L495,150 Z" fill="#c8644a" fill-opacity="0.18" stroke="#333" stroke-width="2"/>
+  <text x="333" y="268" font-size="15">p₀</text>
+  <text x="596" y="238" font-size="15">p₁</text>
+  <text x="497" y="140" font-size="15">p₂</text>
+  <g stroke-width="3">
+    <line x1="477" y1="212" x2="567" y2="206" stroke="#d64545" marker-end="url(#s)"/>
+    <line x1="477" y1="212" x2="513" y2="174" stroke="#2e9e4f" marker-end="url(#t)"/>
+    <line x1="477" y1="212" x2="470" y2="90" stroke="#2f6db5" marker-end="url(#n)"/>
+  </g>
+  <text x="573" y="202" font-size="17" font-weight="bold" fill="#d64545">s</text>
+  <text x="518" y="172" font-size="17" font-weight="bold" fill="#2e9e4f">t</text>
+  <text x="458" y="86" font-size="17" font-weight="bold" fill="#2f6db5">n</text>
+  <text x="480" y="290" text-anchor="middle" font-size="15" fill="#444">s: where u grows,  t: where v grows,</text>
+  <text x="480" y="312" text-anchor="middle" font-size="15" fill="#444">n: the smooth normal of the mesh</text>
+
+  <line x1="642" y1="45" x2="642" y2="310" stroke="#ddd" stroke-width="1.5"/>
+
+  <!-- 3: one texel, worked through: colour -> three numbers -> tilted normal -->
+  <text x="800" y="28" text-anchor="middle" font-weight="bold" font-size="18">3. Texel → tilted normal</text>
+  <rect x="660" y="48" width="26" height="26" fill="rgb(204,128,230)" stroke="#888"/>
+  <text x="694" y="66" font-size="15">texel colour (0.8, 0.5, 0.9)</text>
+  <text x="664" y="98" font-size="15" fill="#d64545">x = 2·0.8 − 1 = 0.6 → along s</text>
+  <text x="664" y="119" font-size="15" fill="#2e9e4f">y = 2·0.5 − 1 = 0 → along t</text>
+  <text x="664" y="140" font-size="15" fill="#2f6db5">z = 2·0.9 − 1 = 0.8 → along n</text>
+  <line x1="670" y1="255" x2="935" y2="255" stroke="#333" stroke-width="2"/>
+  <g stroke-width="1.5" stroke="#999" stroke-dasharray="4 3">
+    <line x1="806" y1="255" x2="806" y2="167"/>
+    <line x1="740" y1="167" x2="806" y2="167"/>
+  </g>
+  <g stroke-width="3">
+    <line x1="740" y1="255" x2="852" y2="255" stroke="#d64545" marker-end="url(#s)"/>
+    <line x1="740" y1="255" x2="740" y2="143" stroke="#2f6db5" marker-end="url(#n)"/>
+    <line x1="740" y1="255" x2="803" y2="171" stroke="#e07b00" marker-end="url(#o)"/>
+  </g>
+  <text x="857" y="250" font-size="17" font-weight="bold" fill="#d64545">s</text>
+  <text x="722" y="190" font-size="17" font-weight="bold" fill="#2f6db5">n</text>
+  <text x="812" y="165" font-size="17" font-weight="bold" fill="#e07b00">n′</text>
+  <text x="773" y="272" text-anchor="middle" font-size="13" fill="#d64545">0.6</text>
+  <text x="812" y="215" font-size="13" fill="#2f6db5">0.8</text>
+  <text x="800" y="296" text-anchor="middle" font-size="15" fill="#444">n′ = 0.6 s + 0.8 n</text>
+  <text x="800" y="316" text-anchor="middle" font-size="15" fill="#444">(the flat colour (0.5, 0.5, 1) gives n′ = n)</text>
+</svg>

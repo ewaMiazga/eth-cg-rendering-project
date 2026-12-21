@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" font-family="Helvetica, Arial, sans-serif">
+<style>.t{font-size:15px;fill:#0b0b0b;font-weight:bold} .b{font-size:13px;font-weight:bold} .s{font-size:12px;fill:#52514e}</style>
+<defs><marker id="a0b0b0b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#0b0b0b"/></marker><marker id="a52514e" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#52514e"/></marker><marker id="a2a78d6" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#2a78d6"/></marker><marker id="aeb6834" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#eb6834"/></marker><marker id="a1baf7a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1baf7a"/></marker><marker id="a8a3ffc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#8a3ffc"/></marker></defs><rect width="1000" height="400" fill="white"/>
+<line x1="255" y1="20" x2="255" y2="385" stroke="#e6e5e1"/><line x1="575" y1="20" x2="575" y2="385" stroke="#e6e5e1"/>
+<text x="20.0" y="34.0" class="t" text-anchor="start">1. real fibre (cross-section)</text>
+<circle cx="80" cy="190" r="60" fill="#f3e6c8" stroke="#52514e" stroke-width="1.5"/>
+<line x1="190.0" y1="238.0" x2="118.0" y2="238.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<line x1="116.0" y1="238.0" x2="129.2" y2="255.6" stroke="#52514e" stroke-width="1" opacity="1.0" stroke-dasharray="3 2"/>
+<text x="194.0" y="242.0" class="s" fill="#1baf7a" text-anchor="start">h = -0.8</text>
+<line x1="190.0" y1="214.0" x2="137.0" y2="214.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<line x1="135.0" y1="214.0" x2="155.2" y2="222.8" stroke="#52514e" stroke-width="1" opacity="1.0" stroke-dasharray="3 2"/>
+<text x="194.0" y="218.0" class="s" fill="#1baf7a" text-anchor="start">h = -0.4</text>
+<line x1="190.0" y1="190.0" x2="142.0" y2="190.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<line x1="140.0" y1="190.0" x2="162.0" y2="190.0" stroke="#52514e" stroke-width="1" opacity="1.0" stroke-dasharray="3 2"/>
+<text x="194.0" y="194.0" class="s" fill="#1baf7a" text-anchor="start">h = 0</text>
+<line x1="190.0" y1="166.0" x2="137.0" y2="166.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<line x1="135.0" y1="166.0" x2="155.2" y2="157.2" stroke="#52514e" stroke-width="1" opacity="1.0" stroke-dasharray="3 2"/>
+<text x="194.0" y="170.0" class="s" fill="#1baf7a" text-anchor="start">h = +0.4</text>
+<line x1="190.0" y1="142.0" x2="118.0" y2="142.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<line x1="116.0" y1="142.0" x2="129.2" y2="124.4" stroke="#52514e" stroke-width="1" opacity="1.0" stroke-dasharray="3 2"/>
+<text x="194.0" y="146.0" class="s" fill="#1baf7a" text-anchor="start">h = +0.8</text>
+<text x="20.0" y="300.0" class="s" fill="#52514e" text-anchor="start">Camera rays hit it at the offset h ∈ [−1, 1],</text>
+<text x="20.0" y="316.0" class="s" fill="#52514e" text-anchor="start">evenly across its width; the normal (dashed)</text>
+<text x="20.0" y="332.0" class="s" fill="#52514e" text-anchor="start">turns with h: γ_o = arcsin h.</text>
+<text x="270.0" y="34.0" class="t" text-anchor="start">2. ribbon (cross-section)</text>
+<rect x="307" y="130" width="6" height="120" fill="#f3e6c8" stroke="#52514e" stroke-width="1.5"/>
+<circle cx="310" cy="190" r="60" fill="none" stroke="#52514e" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
+<line x1="420.0" y1="238.0" x2="315.0" y2="238.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<text x="424.0" y="242.0" class="s" fill="#1baf7a" text-anchor="start">v = 0.1 → h = -0.8</text>
+<line x1="420.0" y1="214.0" x2="315.0" y2="214.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<text x="424.0" y="218.0" class="s" fill="#1baf7a" text-anchor="start">v = 0.3 → h = -0.4</text>
+<line x1="420.0" y1="190.0" x2="315.0" y2="190.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<text x="424.0" y="194.0" class="s" fill="#1baf7a" text-anchor="start">v = 0.5 → h = 0</text>
+<line x1="420.0" y1="166.0" x2="315.0" y2="166.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<text x="424.0" y="170.0" class="s" fill="#1baf7a" text-anchor="start">v = 0.7 → h = +0.4</text>
+<line x1="420.0" y1="142.0" x2="315.0" y2="142.0" stroke="#2a78d6" stroke-width="1.6" opacity="1.0" marker-end="url(#a2a78d6)"/>
+<text x="424.0" y="146.0" class="s" fill="#1baf7a" text-anchor="start">v = 0.9 → h = +0.8</text>
+<text x="298.0" y="124.0" class="s" fill="#52514e" text-anchor="end">v = 1</text>
+<text x="298.0" y="264.0" class="s" fill="#52514e" text-anchor="end">v = 0</text>
+<text x="270.0" y="300.0" class="s" fill="#52514e" text-anchor="start">A flat strip of the same width, facing the camera.</text>
+<text x="270.0" y="316.0" class="s" fill="#52514e" text-anchor="start">A hit at v gets h = 2v − 1, the offset where it would</text>
+<text x="270.0" y="332.0" class="s" fill="#52514e" text-anchor="start">have hit the round fibre (dashed); the hair BSDF then</text>
+<text x="270.0" y="348.0" class="s" fill="#52514e" text-anchor="start">computes as if the surface were curved there.</text>
+<text x="590.0" y="34.0" class="t" text-anchor="start">3. ribbon along the strand</text>
+<polygon points="610.0,116.0 640.0,130.1 670.0,143.0 700.0,153.7 730.0,161.6 760.0,166.7 790.0,169.6 820.0,171.4 850.0,173.4 880.0,176.6 910.0,182.2 940.0,190.6 940.0,218.6 910.0,210.2 880.0,204.6 850.0,201.4 820.0,199.4 790.0,197.6 760.0,194.7 730.0,189.6 700.0,181.7 670.0,171.0 640.0,158.1 610.0,144.0" fill="#f3e6c8" stroke="#52514e" stroke-width="1.2"/>
+<line x1="610.0" y1="116.0" x2="610.0" y2="144.0" stroke="#52514e" stroke-width="0.8" opacity="1.0" stroke-dasharray="2 2"/>
+<line x1="790.0" y1="169.6" x2="790.0" y2="197.6" stroke="#52514e" stroke-width="0.8" opacity="1.0" stroke-dasharray="2 2"/>
+<line x1="940.0" y1="190.6" x2="940.0" y2="218.6" stroke="#52514e" stroke-width="0.8" opacity="1.0" stroke-dasharray="2 2"/>
+<text x="610.0" y="178.0" class="s" fill="#52514e" text-anchor="middle">u = 0</text>
+<text x="940.0" y="236.6" class="s" fill="#52514e" text-anchor="middle">u = 1</text>
+<text x="604.0" y="120.0" class="s" fill="#52514e" text-anchor="end">v = 1</text>
+<text x="604.0" y="148.0" class="s" fill="#52514e" text-anchor="end">v = 0</text>
+<line x1="790.0" y1="183.6" x2="837.9" y2="187.4" stroke="#eb6834" stroke-width="2.2" opacity="1.0" marker-end="url(#aeb6834)"/>
+<text x="841.8" y="191.7" class="b" fill="#eb6834" text-anchor="start">s (along, from u)</text>
+<line x1="790.0" y1="183.6" x2="790.0" y2="141.6" stroke="#8a3ffc" stroke-width="2.2" opacity="1.0" marker-end="url(#a8a3ffc)"/>
+<text x="794.0" y="137.6" class="b" fill="#8a3ffc" text-anchor="start">t (across, from v)</text>
+<circle cx="790" cy="183.63594486937296" r="6" fill="none" stroke="#2a78d6" stroke-width="2"/><circle cx="790" cy="183.63594486937296" r="2" fill="#2a78d6"/>
+<text x="780.0" y="207.6" class="b" fill="#2a78d6" text-anchor="end">n (out of the page,</text>
+<text x="780.0" y="223.6" class="b" fill="#2a78d6" text-anchor="end">towards the camera)</text>
+<text x="590.0" y="300.0" class="s" fill="#52514e" text-anchor="start">strand_frame builds the shading frame from the</text>
+<text x="590.0" y="316.0" class="s" fill="#52514e" text-anchor="start">texture coordinates: s follows the strand (the fibre</text>
+<text x="590.0" y="332.0" class="s" fill="#52514e" text-anchor="start">axis x of the hair model), t goes across it.</text>
+<text x="590.0" y="360.0" class="s" fill="#0b0b0b" text-anchor="start">Limit: seen at an angle (e.g. from a light at the side)</text>
+<text x="590.0" y="376.0" class="s" fill="#0b0b0b" text-anchor="start">the ribbon looks narrower, a round fibre does not.</text>
+</svg>

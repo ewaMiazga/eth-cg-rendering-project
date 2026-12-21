@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 330" font-family="Helvetica, Arial, sans-serif" font-size="20">
+  <rect width="470" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker>
+  </defs>
+
+  <!-- flat geometry; the normals are tilted as if the dashed relief were there -->
+  <text x="235" y="32" text-anchor="middle" font-weight="bold" font-size="22">Normal / bump map: only normals tilt</text>
+  <path d="M25.0,200.0 L71.0,200.0 L89.0,150.0 L189.0,150.0 L207.0,200.0 L299.0,200.0 L317.0,150.0 L417.0,150.0 L435.0,200.0 L445.0,200.0" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="25" y="200" width="420" height="50" fill="#c8644a" fill-opacity="0.25"/>
+  <line x1="25" y1="200" x2="445" y2="200" stroke="#333" stroke-width="3"/>
+  <g stroke="#2f6db5" stroke-width="2.5" marker-end="url(#n)">
+    <line x1="33.0" y1="200.0" x2="33.0" y2="154.0"/>
+    <line x1="80.0" y1="200.0" x2="47.5" y2="188.3"/>
+    <line x1="139.0" y1="200.0" x2="139.0" y2="154.0"/>
+    <line x1="198.0" y1="200.0" x2="230.5" y2="188.3"/>
+    <line x1="253.0" y1="200.0" x2="253.0" y2="154.0"/>
+    <line x1="308.0" y1="200.0" x2="275.5" y2="188.3"/>
+    <line x1="367.0" y1="200.0" x2="367.0" y2="154.0"/>
+    <line x1="426.0" y1="200.0" x2="458.5" y2="188.3"/>
+  </g>
+  <text x="445" y="140" text-anchor="end" font-size="15" fill="#888">pretended relief (not in the mesh)</text>
+  <text x="235" y="285" text-anchor="middle" font-size="18" fill="#333">flat geometry: the outline stays smooth</text>
+  <text x="235" y="310" text-anchor="middle" font-size="18" fill="#333">the shading follows the tilted normals</text>
+</svg>

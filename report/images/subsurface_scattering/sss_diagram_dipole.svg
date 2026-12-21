@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="500" viewBox="0 0 860 500">
+<style>text{font-family:Helvetica,Arial,sans-serif;font-size:13px;fill:#222}.s{font-size:12px;fill:#666}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#333"/></marker><marker id="mb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1f6fb2"/></marker></defs>
+<rect x="0" y="200" width="860" height="220" fill="#f6e3d4"/>
+<line x1="0" y1="200" x2="860" y2="200" stroke="#a66" stroke-width="2"/>
+<text x="12" y="194" class="s">surface z = 0</text>
+<line x1="0" y1="172" x2="860" y2="172" stroke="#a66" stroke-dasharray="6 4"/>
+<text x="680" y="166" class="s">extrapolated boundary z = z<tspan dy="3" font-size="9">e</tspan><tspan dy="-3">​</tspan></text>
+<line x1="120" y1="70" x2="325" y2="195" stroke="#1f6fb2" stroke-width="2.5" marker-end="url(#mb)"/>
+<text x="30" y="60" style="fill:#1f6fb2">incoming light at p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan></text>
+<line x1="330" y1="200" x2="330" y2="415" stroke="#1f6fb2" stroke-width="1.5" stroke-dasharray="2 3"/>
+<polyline points="330,200 180.0,200.0 186.3,203.0 192.3,206.0 198.1,209.0 203.6,212.0 208.9,215.0 214.0,218.0 218.9,221.0 223.5,224.0 228.0,227.0 232.3,230.0 236.4,233.0 240.3,236.0 244.1,239.0 247.7,242.0 251.1,245.0 254.4,248.0 257.6,251.0 260.6,254.0 263.6,257.0 266.3,260.0 269.0,263.0 271.6,266.0 274.0,269.0 276.4,272.0 278.6,275.0 280.8,278.0 282.8,281.0 284.8,284.0 286.7,287.0 288.5,290.0 290.3,293.0 291.9,296.0 293.5,299.0 295.1,302.0 296.5,305.0 297.9,308.0 299.3,311.0 300.6,314.0 301.8,317.0 303.0,320.0 304.1,323.0 305.2,326.0 306.2,329.0 307.2,332.0 308.2,335.0 309.1,338.0 310.0,341.0 310.8,344.0 311.6,347.0 312.4,350.0 313.1,353.0 313.8,356.0 314.5,359.0 315.2,362.0 315.8,365.0 316.4,368.0 317.0,371.0 317.5,374.0 318.0,377.0 318.5,380.0 319.0,383.0 319.5,386.0 319.9,389.0 320.3,392.0 320.7,395.0 321.1,398.0 321.5,401.0 321.9,404.0 322.2,407.0 322.5,410.0 322.8,413.0 330,415" fill="#f0c9a8" stroke="none" opacity="0.8"/>
+<polyline points="180.0,200.0 186.3,203.0 192.3,206.0 198.1,209.0 203.6,212.0 208.9,215.0 214.0,218.0 218.9,221.0 223.5,224.0 228.0,227.0 232.3,230.0 236.4,233.0 240.3,236.0 244.1,239.0 247.7,242.0 251.1,245.0 254.4,248.0 257.6,251.0 260.6,254.0 263.6,257.0 266.3,260.0 269.0,263.0 271.6,266.0 274.0,269.0 276.4,272.0 278.6,275.0 280.8,278.0 282.8,281.0 284.8,284.0 286.7,287.0 288.5,290.0 290.3,293.0 291.9,296.0 293.5,299.0 295.1,302.0 296.5,305.0 297.9,308.0 299.3,311.0 300.6,314.0 301.8,317.0 303.0,320.0 304.1,323.0 305.2,326.0 306.2,329.0 307.2,332.0 308.2,335.0 309.1,338.0 310.0,341.0 310.8,344.0 311.6,347.0 312.4,350.0 313.1,353.0 313.8,356.0 314.5,359.0 315.2,362.0 315.8,365.0 316.4,368.0 317.0,371.0 317.5,374.0 318.0,377.0 318.5,380.0 319.0,383.0 319.5,386.0 319.9,389.0 320.3,392.0 320.7,395.0 321.1,398.0 321.5,401.0 321.9,404.0 322.2,407.0 322.5,410.0 322.8,413.0" fill="none" stroke="#c0392b" stroke-width="2"/>
+<text x="170" y="220" text-anchor="end" style="fill:#c0392b">σ<tspan dy="3" font-size="9">t</tspan><tspan dy="-3">​</tspan> e<tspan dy="-6" font-size="10">−σt z</tspan><tspan dy="6">​</tspan></text>
+<text x="170" y="236" text-anchor="end" class="s">strength of the source</text>
+<text x="170" y="251" text-anchor="end" class="s">at depth z (first scattering)</text>
+<line x1="189.4" y1="204.5" x2="330" y2="204.5" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="139.5" r="3.5" fill="#fff" stroke="#7d3cb5" stroke-width="1" opacity="0.55"/>
+<circle cx="330" cy="204.5" r="3.5" fill="#c0392b" opacity="0.75"/>
+<line x1="208.1" y1="214.5" x2="330" y2="214.5" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="129.5" r="3.5" fill="#fff" stroke="#7d3cb5" stroke-width="1" opacity="0.55"/>
+<circle cx="330" cy="214.5" r="3.5" fill="#c0392b" opacity="0.75"/>
+<line x1="226.9" y1="226.2" x2="330" y2="226.2" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="117.8" r="3.5" fill="#fff" stroke="#7d3cb5" stroke-width="1" opacity="0.55"/>
+<circle cx="330" cy="226.2" r="3.5" fill="#c0392b" opacity="0.75"/>
+<line x1="245.6" y1="240.3" x2="330" y2="240.3" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="103.7" r="5" fill="#fff" stroke="#7d3cb5" stroke-width="2" opacity="1"/>
+<circle cx="330" cy="240.3" r="5" fill="#c0392b" opacity="1"/>
+<line x1="264.4" y1="257.9" x2="330" y2="257.9" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="86.1" r="3.5" fill="#fff" stroke="#7d3cb5" stroke-width="1" opacity="0.55"/>
+<circle cx="330" cy="257.9" r="3.5" fill="#c0392b" opacity="0.75"/>
+<line x1="283.1" y1="281.4" x2="330" y2="281.4" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="62.6" r="3.5" fill="#fff" stroke="#7d3cb5" stroke-width="1" opacity="0.55"/>
+<circle cx="330" cy="281.4" r="3.5" fill="#c0392b" opacity="0.75"/>
+<line x1="301.9" y1="317.2" x2="330" y2="317.2" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="26.8" r="3.5" fill="#fff" stroke="#7d3cb5" stroke-width="1" opacity="0.55"/>
+<circle cx="330" cy="317.2" r="3.5" fill="#c0392b" opacity="0.75"/>
+<line x1="320.6" y1="394.1" x2="330" y2="394.1" stroke="#c0392b" stroke-width="1" opacity="0.6"/>
+<circle cx="330" cy="394.1" r="3.5" fill="#c0392b" opacity="0.75"/>
+<text x="342" y="407" class="s">real sources at the sampled depths z<tspan dy="3" font-size="9">r</tspan><tspan dy="-3">​</tspan><tspan dy="-6" font-size="9">(i)</tspan><tspan dy="6"> = −ln(1−u<tspan dy="3" font-size="9">i</tspan><tspan dy="-3">​</tspan>)/σ<tspan dy="3" font-size="9">t</tspan><tspan dy="-3">​</tspan>: dense where the strength is high</tspan></text>
+<text x="342" y="58" class="s">virtual sources, mirrored about z = z<tspan dy="3" font-size="9">e</tspan><tspan dy="-3">​</tspan> (negative: they cancel light at the boundary)</text>
+<line x1="330" y1="240.3" x2="640" y2="200" stroke="#c0392b" stroke-width="2"/>
+<line x1="330" y1="103.7" x2="640" y2="200" stroke="#7d3cb5" stroke-width="2"/>
+<text x="495" y="242" style="fill:#c0392b">d<tspan dy="4" font-size="10">r</tspan><tspan dy="-4">​</tspan> = √(r² + z<tspan dy="4" font-size="10">r</tspan><tspan dy="-4">​</tspan>²)</text>
+<text x="495" y="144" style="fill:#7d3cb5">d<tspan dy="4" font-size="10">v</tspan><tspan dy="-4">​</tspan> = √(r² + z<tspan dy="4" font-size="10">v</tspan><tspan dy="-4">​</tspan>²)</text>
+<circle cx="640" cy="200" r="6" fill="#c33"/><text x="648" y="220">exit point at distance r</text>
+<line x1="334" y1="272" x2="638" y2="272" stroke="#333" marker-end="url(#m)"/>
+<line x1="640" y1="200" x2="640" y2="278" stroke="#999" stroke-dasharray="2 3"/>
+<text x="485" y="266">r</text>
+<line x1="322" y1="240.3" x2="322" y2="200" stroke="#c0392b"/>
+<text x="340" y="244.3" style="fill:#c0392b">z<tspan dy="4" font-size="10">r</tspan><tspan dy="-4">​</tspan></text>
+<text x="318" y="107.7" text-anchor="end" style="fill:#7d3cb5">z<tspan dy="4" font-size="10">v</tspan><tspan dy="-4">​</tspan> = −z<tspan dy="4" font-size="10">r</tspan><tspan dy="-4">​</tspan> + 2z<tspan dy="4" font-size="10">e</tspan><tspan dy="-4">​</tspan></text>
+<rect x="10" y="428" width="840" height="64" rx="6" fill="#fafafa" stroke="#ddd"/>
+<text x="24" y="452">Each real source and its virtual source form a dipole; the exitance at r uses φ<tspan dy="4" font-size="10">D</tspan><tspan dy="-4">​</tspan> and E<tspan dy="4" font-size="10">D</tspan><tspan dy="-4">​</tspan> with the two distances d<tspan dy="4" font-size="10">r</tspan><tspan dy="-4">​</tspan>, d<tspan dy="4" font-size="10">v</tspan><tspan dy="-4">​</tspan>.</text>
+<text x="24" y="476">R<tspan dy="4" font-size="9">MS</tspan><tspan dy="-4">​</tspan>(r) adds the dipoles of all sources along the beam, each weighted by its strength (and by κ); the depths are sampled from that strength.</text>
+</svg>

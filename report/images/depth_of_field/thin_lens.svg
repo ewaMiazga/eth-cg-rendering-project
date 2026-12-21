@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="780" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- optical axis (camera z axis) -->
+  <line x1="40" y1="170" x2="750" y2="170" stroke="#bbb" stroke-width="1"/>
+  <text x="745" y="204" fill="#888" text-anchor="end">z (forward)</text>
+
+  <!-- rays of ONE pixel: start on the lens, all pass through p_focus, then spread again -->
+  <g stroke="#e07b00" stroke-width="1.6" fill="none">
+    <line x1="90" y1="90"  x2="700" y2="179.7"/>
+    <line x1="90" y1="130" x2="700" y2="147.9"/>
+    <line x1="90" y1="210" x2="700" y2="84.4"/>
+    <line x1="90" y1="250" x2="700" y2="52.6"/>
+  </g>
+  <!-- the pinhole ray through the lens centre, direction d -->
+  <line x1="90" y1="170" x2="700" y2="116.2" stroke="#e07b00" stroke-width="1.6" stroke-dasharray="6 4"/>
+
+  <!-- lens: a disk of radius r_l, seen from the side -->
+  <ellipse cx="90" cy="170" rx="9" ry="80" fill="#cfe3f7" stroke="#2f6db5" stroke-width="2"/>
+  <g fill="#e07b00"><circle cx="90" cy="90" r="3.5"/><circle cx="90" cy="130" r="3.5"/><circle cx="90" cy="210" r="3.5"/><circle cx="90" cy="250" r="3.5"/></g>
+  <circle cx="90" cy="170" r="3.5" fill="#2f6db5"/>
+  <line x1="62" y1="170" x2="62" y2="90" stroke="#555" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="56" y="135" text-anchor="end">r<tspan font-size="10" dy="3">ℓ</tspan></text>
+  <text x="90" y="278" text-anchor="middle" font-weight="bold">lens</text>
+  <text x="90" y="296" text-anchor="middle">ray origins o: uniform</text>
+  <text x="90" y="312" text-anchor="middle">on the disk</text>
+
+  <!-- plane of focus z = f -->
+  <line x1="430" y1="40" x2="430" y2="270" stroke="#2f6db5" stroke-width="2" stroke-dasharray="7 5"/>
+  <circle cx="430" cy="140" r="5" fill="#2f6db5"/>
+  <text x="440" y="134" fill="#2f6db5" font-weight="bold">p<tspan font-size="10" dy="3">focus</tspan></text>
+  <text x="430" y="32" text-anchor="middle" fill="#2f6db5" font-weight="bold">plane of focus z = f</text>
+  <text x="430" y="290" text-anchor="middle" fill="#2f6db5">all rays of the pixel meet in one point:</text>
+  <text x="430" y="306" text-anchor="middle" fill="#2f6db5">a surface here is sharp</text>
+
+  <!-- distance f -->
+  <line x1="90" y1="58" x2="430" y2="58" stroke="#555" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="260" y="52" text-anchor="middle">focalDistance f</text>
+
+  <!-- in front of the plane of focus: z < f -->
+  <line x1="260" y1="100" x2="260" y2="240" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="248" y1="115" x2="248" y2="195" stroke="#c0392b" stroke-width="3"/>
+  <text x="240" y="225" text-anchor="end" fill="#c0392b">disk of</text>
+  <text x="240" y="241" text-anchor="end" fill="#c0392b">confusion</text>
+
+  <!-- behind the plane of focus: z > f -->
+  <line x1="650" y1="45" x2="650" y2="240" stroke="#999" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="662" y1="68.8" x2="662" y2="172.4" stroke="#c0392b" stroke-width="3"/>
+  <text x="650" y="258" text-anchor="middle" fill="#c0392b" font-weight="bold">surface at depth z:</text>
+  <text x="650" y="276" text-anchor="middle" fill="#c0392b">the pixel sees a disk of radius</text>
+  <text x="650" y="296" text-anchor="middle" fill="#c0392b">R(z) = r<tspan font-size="10" dy="3">ℓ</tspan><tspan dy="-3"> |1 − z / f|</tspan></text>
+  <text x="650" y="314" text-anchor="middle" fill="#c0392b">→ blurred</text>
+
+  <!-- legend for the dashed ray -->
+  <line x1="535" y1="71" x2="560" y2="127" stroke="#e07b00" stroke-width="1"/>
+  <text x="535" y="64" fill="#e07b00" text-anchor="middle">pinhole ray d (dashed)</text>
+</svg>

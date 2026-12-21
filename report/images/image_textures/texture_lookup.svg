@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 390" font-family="Helvetica, Arial, sans-serif" font-size="20">
+  <rect width="940" height="390" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#f3e2c7"/><rect width="12" height="12" fill="#e3c69a"/><rect x="12" y="12" width="12" height="12" fill="#e3c69a"/>
+    </pattern>
+  </defs>
+
+  <!-- ============ 1. the mesh in 3D ============ -->
+  <text x="150" y="30" text-anchor="middle" font-weight="bold" font-size="22">1. Ray hits a triangle</text>
+  <!-- camera -->
+  <rect x="8" y="216" width="38" height="28" rx="4" fill="#666"/>
+  <polygon points="46,223 60,216 60,244 46,237" fill="#666"/>
+  <text x="34" y="268" text-anchor="middle" font-size="18" fill="#666">camera</text>
+  <!-- triangle in 3D (perspective) -->
+  <polygon points="110,300 285,255 210,80" fill="url(#chk)" stroke="#2f6db5" stroke-width="2.5"/>
+  <circle cx="110" cy="300" r="5" fill="#2f6db5"/><text x="88" y="330" fill="#2f6db5" font-size="22">v<tspan font-size="15" dy="5">0</tspan></text>
+  <circle cx="285" cy="255" r="5" fill="#2f6db5"/><text x="270" y="290" fill="#2f6db5" font-size="22">v<tspan font-size="15" dy="5">1</tspan></text>
+  <circle cx="210" cy="80" r="5" fill="#2f6db5"/><text x="222" y="78" fill="#2f6db5" font-size="22">v<tspan font-size="15" dy="5">2</tspan></text>
+  <!-- ray -->
+  <line x1="60" y1="230" x2="194" y2="206" stroke="#e07b00" stroke-width="3" marker-end="url(#a)"/>
+  <circle cx="200" cy="205" r="7" fill="#c0392b"/>
+  <text x="196" y="190" fill="#c0392b" font-weight="bold" font-size="24">p</text>
+  <text x="150" y="372" text-anchor="middle" font-size="18" fill="#444">weights b<tspan font-size="13" dy="4">0</tspan><tspan dy="-4">, b</tspan><tspan font-size="13" dy="4">1</tspan><tspan dy="-4">, b</tspan><tspan font-size="13" dy="4">2</tspan></text>
+
+  <line x1="305" y1="200" x2="345" y2="200" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- ============ 2. the same triangle in the texture ============ -->
+  <text x="490" y="30" text-anchor="middle" font-weight="bold" font-size="22">2. Same weights → (u, v)</text>
+  <rect x="375" y="60" width="250" height="250" fill="url(#chk)" stroke="#333" stroke-width="1.5"/>
+  <!-- axes -->
+  <line x1="375" y1="328" x2="640" y2="328" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="648" y="334">u</text>
+  <line x1="358" y1="310" x2="358" y2="50" stroke="#444" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="352" y="44" text-anchor="middle">v</text>
+  <text x="375" y="352" text-anchor="middle" font-size="17">0</text><text x="625" y="352" text-anchor="middle" font-size="17">1</text>
+  <text x="346" y="314" text-anchor="end" font-size="17">0</text><text x="346" y="70" text-anchor="end" font-size="17">1</text>
+  <!-- triangle in uv space -->
+  <polygon points="405,285 580,250 480,100" fill="#2f6db5" fill-opacity="0.13" stroke="#2f6db5" stroke-width="2.5"/>
+  <text x="386" y="306" fill="#2f6db5" font-size="19">uv<tspan font-size="13" dy="4">0</tspan></text>
+  <text x="560" y="280" fill="#2f6db5" font-size="19">uv<tspan font-size="13" dy="4">1</tspan></text>
+  <text x="490" y="98" fill="#2f6db5" font-size="19">uv<tspan font-size="13" dy="4">2</tspan></text>
+  <circle cx="490" cy="220" r="7" fill="#c0392b"/>
+  <text x="500" y="212" fill="#c0392b" font-weight="bold" font-size="20">(u, v)</text>
+  <!-- the zoom box -->
+  <rect x="474" y="204" width="32" height="32" fill="none" stroke="#c0392b" stroke-width="2"/>
+  <text x="500" y="378" text-anchor="middle" font-size="18" fill="#444">outside [0, 1]: repeats</text>
+
+  <line x1="506" y1="204" x2="700" y2="70" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="506" y1="236" x2="700" y2="310" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+  <!-- ============ 3. bilinear interpolation of 4 texels ============ -->
+  <text x="815" y="30" text-anchor="middle" font-weight="bold" font-size="22">3. Blend 4 texels</text>
+  <rect x="700" y="70" width="120" height="120" fill="#e3c69a" stroke="#333"/>
+  <rect x="820" y="70" width="120" height="120" fill="#f3e2c7" stroke="#333"/>
+  <rect x="700" y="190" width="120" height="120" fill="#f3e2c7" stroke="#333"/>
+  <rect x="820" y="190" width="120" height="120" fill="#e3c69a" stroke="#333"/>
+  <!-- texel centres -->
+  <g fill="#333"><circle cx="760" cy="130" r="5"/><circle cx="880" cy="130" r="5"/><circle cx="760" cy="250" r="5"/><circle cx="880" cy="250" r="5"/></g>
+  <g font-size="18" fill="#333" text-anchor="middle">
+    <text x="760" y="108">texel</text><text x="880" y="108">texel</text>
+    <text x="760" y="280">texel</text><text x="880" y="280">texel</text>
+  </g>
+  <!-- lookup point and its fractions -->
+  <circle cx="808" cy="168" r="7" fill="#c0392b"/>
+  <line x1="760" y1="168" x2="808" y2="168" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="808" y1="130" x2="808" y2="168" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="784" y="190" text-anchor="middle" fill="#c0392b" font-size="20">f<tspan font-size="14" dy="4">x</tspan></text>
+  <text x="814" y="152" fill="#c0392b" font-size="20">f<tspan font-size="14" dy="4">y</tspan></text>
+  <text x="820" y="342" text-anchor="middle" font-size="18" fill="#444">weighted by f<tspan font-size="13" dy="4">x</tspan><tspan dy="-4">, f</tspan><tspan font-size="13" dy="4">y</tspan></text>
+  <text x="820" y="372" text-anchor="middle" font-size="18" fill="#444">→ albedo at p</text>
+</svg>

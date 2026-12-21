@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420"><style>text{font-family:Helvetica,Arial,sans-serif;font-size:13px;fill:#222}.f{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#0a7a43}.s{font-size:12px;fill:#666}</style><rect width="100%" height="100%" fill="#fff"/>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#333"/></marker></defs>
+  <rect x="0" y="170" width="860" height="250" fill="#f6e3d4"/>
+  <line x1="0" y1="170" x2="860" y2="170" stroke="#a66" stroke-width="2"/>
+  <text x="12" y="236" class="s">skin (flat, infinite, homogeneous medium)</text>
+  <circle cx="250" cy="170" r="6" fill="#c33"/><text x="236" y="195">p<tspan dy="4" font-size="10">o</tspan><tspan dy="-4">​</tspan></text>
+  <circle cx="560" cy="170" r="6" fill="#36c"/><text x="548" y="195">p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">​</tspan></text>
+  <!-- camera ray -->
+  <line x1="140" y1="30" x2="248" y2="165" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="60" y="26">camera path hits pₒ</text><text x="60" y="42" class="f">path_sss.cpp</text>
+  <!-- light ray -->
+  <line x1="690" y1="40" x2="562" y2="165" stroke="#d90" stroke-width="2" marker-end="url(#a)"/>
+  <text x="640" y="30">light (NEE at p<tspan dy="4" font-size="10">i</tspan><tspan dy="-4">)</tspan></text><text x="640" y="46" class="f">path_sss.cpp</text>
+  <!-- internal scattering -->
+  <path d="M560,176 C540,250 470,300 400,285 C330,270 290,240 252,178" fill="none" stroke="#b44" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="360" y="320">scattering inside skin ≈ R(r)</text>
+  <text x="345" y="338" class="f">pbd.cpp: photon beam diffusion table</text>
+  <!-- r -->
+  <line x1="250" y1="150" x2="560" y2="150" stroke="#333" marker-end="url(#a)"/>
+  <text x="385" y="143">r  (sampled)</text>
+  <!-- labels -->
+  <rect x="10" y="355" width="840" height="58" rx="6" fill="#fafafa" stroke="#ddd"/>
+  <text x="20" y="375" class="f">subsurface.cpp</text><text x="125" y="375">sampleRadius (exact CDF inversion), Sr = R(r·σ<tspan dy="3" font-size="9">t</tspan><tspan dy="-3">)·</tspan>σ<tspan dy="3" font-size="9">t</tspan><tspan dy="-3">​</tspan>², pdfArea, ExitLobe, rough boundary reflection</text>
+  <text x="20" y="395" class="f">path_sss.cpp</text><text x="125" y="395">sampleSubsurfaceExit: axis + channel choice, probe chord, MIS pdf, weight = S<tspan dy="3" font-size="9">p</tspan><tspan dy="-3">·n / pdf</tspan>; Russian roulette</text>
+</svg>
