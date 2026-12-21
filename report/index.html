@@ -3,6 +3,7 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{visibility:hidden}</style>
 
 **Project Report -- Beneath the Surface**
 
@@ -12,7 +13,7 @@ Student Name: Ewa Barbara Miazga
 <div style="text-align:center; font-size:1.5em; font-style:italic; margin:1.2em 0 0.3em 0">“Love comes and goes, but the land stays”</div>
 <div style="text-align:right; margin-bottom:1.2em"><a href="https://www.youtube.com/watch?v=O8nME5pUHPo">Official Trailer (2023) -- BreakThru Films</a></div>
 
-<img src="images/overview/final_render.png" alt="My final scene: Jagna in the cottage room, rendered in Nori" style="display:block; width:100%; height:auto">
+<img src="images/overview/final_render.webp" alt="My final scene: Jagna in the cottage room, rendered in Nori" style="display:block; width:100%; height:auto">
 
 <div style="text-align:right">*My final render in Nori (1920 × 1880, 1024 spp, denoised).*</div>
 
@@ -62,7 +63,7 @@ and eyes and scatters inside before it comes out (subsurface scattering), which 
 <div style="clear:both"></div>
 
 <div style="float:left; clear:both; width:20%; max-width:100%; margin:0.2em 1.4em 0.8em 0; font-size:0.85em; line-height:1.35">
-<img src="images/scene_composition/head_scarf.png" alt="A woman in Polish folk costume with an embroidered white headscarf and a red coral necklace" style="display:block; width:100%; height:auto">
+<img src="images/scene_composition/head_scarf.webp" alt="A woman in Polish folk costume with an embroidered white headscarf and a red coral necklace" style="display:block; width:100%; height:auto">
 <div style="margin-top:0.35em; font-style:italic; text-align:left">Polish folk costume with an embroidered headscarf and a red coral necklace. Photo: strojeludowe.net, from <a href="https://folklorysta.pl/damskie-nakrycia-glowy/">[Folkstar 2018]</a>.</div>
 </div>
 
@@ -73,7 +74,7 @@ woman. From then on she had to cover her hair under a headscarf or a *czepiec*, 
 <div style="clear:both"></div>
 
 <div style="float:right; clear:both; width:32%; max-width:100%; margin:0.2em 0 0.8em 1.4em; font-size:0.85em; line-height:1.35">
-<img src="images/scene_composition/Chlopi_cutouts.png" alt="Jagna holding one of her paper cut-outs in the film Chłopi (2023)" style="display:block; width:100%; height:auto">
+<img src="images/scene_composition/Chlopi_cutouts.webp" alt="Jagna holding one of her paper cut-outs in the film Chłopi (2023)" style="display:block; width:100%; height:auto">
 <div style="margin-top:0.35em; font-style:italic; text-align:left">Jagna with one of her paper cut-outs. A painted frame of <a href="https://www.imdb.com/title/tt10651230/">Chłopi (2023)</a>, BreakThru Films.</div>
 </div>
 
@@ -125,7 +126,7 @@ Dried plant | CGTrader, [Collection Plant Vol 174](https://www.cgtrader.com/free
 
 # Subsurface scattering
 
-<img src="images/subsurface_scattering/face_diffuse.png" alt="Diffuse" style="width:32%"> <img src="images/subsurface_scattering/face_sss.png" alt="Subsurface, smooth boundary" style="width:32%"> <img src="images/subsurface_scattering/face_sss_rough.png" alt="Subsurface, rough boundary" style="width:32%">
+<img src="images/subsurface_scattering/face_diffuse.webp" alt="Diffuse" style="width:32%"> <img src="images/subsurface_scattering/face_sss.webp" alt="Subsurface, smooth boundary" style="width:32%"> <img src="images/subsurface_scattering/face_sss_rough.webp" alt="Subsurface, rough boundary" style="width:32%">
 
 *The same head, lights and colour. Left: diffuse. Middle: subsurface scattering with a smooth boundary. Right: subsurface scattering with a rough boundary.*
 
@@ -478,8 +479,8 @@ To see what subsurface scattering changes in a picture, I render a lambis shell 
 **same diffuse albedo** $\rho_\mathrm{eff}=(0.4,0.2,0.2)$ and a mean free path of 2 mm (`scale` 100, see below). Move the slider:
 
 <div class="twentytwenty-container">
-    <img src="images/subsurface_scattering/shell_diffuse.png" alt="Diffuse" class="img-responsive">
-    <img src="images/subsurface_scattering/shell_nori_fixed.png" alt="Subsurface" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_diffuse.webp" alt="Diffuse" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_nori_fixed.webp" alt="Subsurface" class="img-responsive">
 </div>
 
 *Left: diffuse. Right: subsurface scattering with the same diffuse albedo.*
@@ -490,8 +491,8 @@ The diffuse shell is dark wherever the lights do not reach it directly, with har
 while the colour stays the same:
 
 <div class="twentytwenty-container">
-    <img src="images/subsurface_scattering/shell_sss_10.png" alt="Mean free path 20 mm" class="img-responsive">
-    <img src="images/subsurface_scattering/shell_nori_fixed.png" alt="Mean free path 2 mm" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_sss_10.webp" alt="Mean free path 20 mm" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_nori_fixed.webp" alt="Mean free path 2 mm" class="img-responsive">
 </div>
 
 *Left: `scale` 10, mean free path 20 mm. Right: `scale` 100, mean free path 2 mm. Same diffuse colour. At 20 mm the shell looks like wax and the surface detail is washed out;
@@ -520,15 +521,15 @@ So `scale` changes only *how far* the light travels, not *how much* of it comes 
 pbrt-v4 implements the same separable BSSRDF (photon beam diffusion, probe rays) independently, so rendering the same shell scene with it checks the whole implementation at once.
 
 <div class="twentytwenty-container">
-    <img src="images/subsurface_scattering/shell_nori_fixed.png" alt="Nori" class="img-responsive">
-    <img src="images/subsurface_scattering/shell_pbrt.png" alt="pbrt-v4" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_nori_fixed.webp" alt="Nori" class="img-responsive">
+    <img src="images/subsurface_scattering/shell_pbrt.webp" alt="pbrt-v4" class="img-responsive">
 </div>
 
 *Left: Nori (`path_sss`). Right: pbrt-v4 (`volpath`). Same scene and coefficients, 512 samples per pixel.*
 
 The difference image below shows no structure along the edges or in the glowing parts, only noise.
 
-![Nori, pbrt-v4 and their difference](images/subsurface_scattering/shell_nori_vs_pbrt.png)
+![Nori, pbrt-v4 and their difference](images/subsurface_scattering/shell_nori_vs_pbrt.webp)
 
 # Depth of field
 
@@ -566,9 +567,9 @@ $\mathbf{p}_\mathrm{focus}$:
 **Sponza.** The same Sponza view (average visibility integrator, 1024 spp, camera 26.3 units from the far wall), varying only `lensRadius` and `focalDistance`:
 
 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px">
-<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_pinhole.png" alt="Pinhole" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">pinhole (lensRadius 0)</figcaption></figure>
-<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_r01_f10.png" alt="lensRadius 0.1, focalDistance 10" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">lensRadius 0.1, focalDistance 10</figcaption></figure>
-<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_r01_f26.png" alt="lensRadius 0.1, focalDistance 26" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">lensRadius 0.1, focalDistance 26</figcaption></figure>
+<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_pinhole.webp" alt="Pinhole" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">pinhole (lensRadius 0)</figcaption></figure>
+<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_r01_f10.webp" alt="lensRadius 0.1, focalDistance 10" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">lensRadius 0.1, focalDistance 10</figcaption></figure>
+<figure style="margin:0"><img src="images/depth_of_field/dof_sponza_r01_f26.webp" alt="lensRadius 0.1, focalDistance 26" style="width:100%; display:block"><figcaption style="text-align:center; white-space:nowrap; font-size:0.85em">lensRadius 0.1, focalDistance 26</figcaption></figure>
 </div>
 
 * `lensRadius` sets **how strong** the blur is (the disk of confusion grows linearly with it): at 0.1 everything away from the plane of focus is clearly blurred.
@@ -632,11 +633,11 @@ against the image.
 * **Cube** (4 × 4 grid). Each face shows the whole image, seen from outside with $u$ to the right and $v$ up.
 * **Floor** (a checkerboard of 2 × 2 squares). Its texture coordinates run from 0 to 6, so the wrap-around repeats the small image 6 × 6 times.
 
-![The demo scene, path tracing, 256 spp, box filter](images/image_textures/demo_textured.png)
+![The demo scene, path tracing, 256 spp, box filter](images/image_textures/demo_textured.webp)
 
 <div class="twentytwenty-container">
-    <img src="images/image_textures/demo_no_texture.png" alt="constant colours" class="img-responsive">
-    <img src="images/image_textures/demo_textured.png" alt="image textures" class="img-responsive">
+    <img src="images/image_textures/demo_no_texture.webp" alt="constant colours" class="img-responsive">
+    <img src="images/image_textures/demo_textured.webp" alt="image textures" class="img-responsive">
 </div>
 
 *Left: every object with one constant colour (the mean colour of its texture). Right: with the image textures.*
@@ -660,7 +661,7 @@ All three images are rendered with a **box** reconstruction filter (`<rfilter ty
 pixels correlated, and OIDN assumes uncorrelated per-pixel noise. `denoise.py` (one per scene) converts the three EXR images to PFM, runs `oidnDenoise --hdr ... --alb ... --nrm ... -q high`, and also
 writes a version denoised from the noisy image alone, for comparison.
 
-<img src="images/denoising/chair_albedo.png" alt="Albedo pass" style="width:32%"> <img src="images/denoising/chair_normal.png" alt="Normal pass" style="width:32%"> <img src="images/denoising/chair_reference2048.png" alt="Reference, 2048 spp" style="width:32%">
+<img src="images/denoising/chair_albedo.png" alt="Albedo pass" style="width:32%"> <img src="images/denoising/chair_normal.png" alt="Normal pass" style="width:32%"> <img src="images/denoising/chair_reference2048.webp" alt="Reference, 2048 spp" style="width:32%">
 
 *The chair scene of the evaluation below: albedo pass, normal pass (shown as $0.5\,\mathbf{n}+0.5$), and the reference rendered with 2048 samples per pixel.*
 
@@ -677,7 +678,7 @@ of their samples, and their errors are no longer independent: when a pixel is to
 
 In the close-up below, the Gaussian image looks smoother, but its noise forms blobs several pixels wide; with the box filter every pixel is noisy on its own, which is the kind of noise OIDN is trained to remove.
 
-![Top: Gaussian and box filter at 16 spp. Bottom: 4x close-up.](images/denoising/chair_filters_closeup.png)
+![Top: Gaussian and box filter at 16 spp. Bottom: 4x close-up.](images/denoising/chair_filters_closeup.webp)
 
 ### Denoising with the two filters
 
@@ -694,15 +695,15 @@ Gaussian, denoised with albedo and normal | 0.00715 | 35.76 dB
 filter also blurs the image slightly, which counts as error against the box-filtered reference.*
 
 <div class="twentytwenty-container">
-    <img src="images/denoising/chair_box_noisy16.png" alt="box filter, 16 spp, noisy" class="img-responsive">
-    <img src="images/denoising/chair_box_denoised16.png" alt="box filter, 16 spp, denoised" class="img-responsive">
+    <img src="images/denoising/chair_box_noisy16.webp" alt="box filter, 16 spp, noisy" class="img-responsive">
+    <img src="images/denoising/chair_box_denoised16.webp" alt="box filter, 16 spp, denoised" class="img-responsive">
 </div>
 
 *Box filter. Left: 16 spp, noisy. Right: the same image denoised with the albedo and normal passes.*
 
 <div class="twentytwenty-container">
-    <img src="images/denoising/chair_gaussian_noisy16.png" alt="Gaussian filter, 16 spp, noisy" class="img-responsive">
-    <img src="images/denoising/chair_gaussian_denoised16.png" alt="Gaussian filter, 16 spp, denoised" class="img-responsive">
+    <img src="images/denoising/chair_gaussian_noisy16.webp" alt="Gaussian filter, 16 spp, noisy" class="img-responsive">
+    <img src="images/denoising/chair_gaussian_denoised16.webp" alt="Gaussian filter, 16 spp, denoised" class="img-responsive">
 </div>
 
 *Gaussian filter. Left: 16 spp, noisy. Right: the same image denoised with the albedo and normal passes. The noise stays.*
@@ -730,7 +731,7 @@ than the noise and cannot be told apart from it. With the albedo and normal pass
 seams of the cushion. The albedo pass contains the colour texture without noise, and the normal pass contains the relief from the normal map. So the denoiser knows that these
 changes are real and keeps them. The error number hides this, because a smooth image is close to the average, so the comparison has to be made on the images.
 
-![Box filter. Columns: noisy (16 spp), denoised from the image only, denoised with albedo and normal, reference (2048 spp). Bottom row: 3x close-up of the armrest](images/denoising/chair_denoise_overview.png)
+![Box filter. Columns: noisy (16 spp), denoised from the image only, denoised with albedo and normal, reference (2048 spp). Bottom row: 3x close-up of the armrest](images/denoising/chair_denoise_overview.webp)
 
 # Bump and normal mapping
 
@@ -813,7 +814,7 @@ that leaning normal without moving anything, in three steps:
 The model is the *Broken Brick Wall* material from [Poly Haven](https://polyhaven.com/a/broken_brick_wall) (CC0), mapped on the sphere. The material comes with a colour map, a normal map and a height
 map that describe the same bricks.
 
-![The textures of the material, from left to right: colour (albedo map), height (bump map) and normal map](images/bump_normal_mapping/brick_textures.png)
+![The textures of the material, from left to right: colour (albedo map), height (bump map) and normal map](images/bump_normal_mapping/brick_textures.webp)
 
 The three spheres have the same diffuse colour texture and the same light, a small lamp from the upper left that rakes across the surface. They differ only in how the relief is made:
 
@@ -823,11 +824,11 @@ The three spheres have the same diffuse colour texture and the same light, a sma
 
 The second row shows the **normal pass** (`aov_normal`): the shading normal as a colour (red = x, green = y, blue = z). It shows directly what each method changes.
 
-![Top: the renders (256 spp). Bottom: the shading normal of each sphere.](images/bump_normal_mapping/brick_normal_bump_compare.png)
+![Top: the renders (256 spp). Bottom: the shading normal of each sphere.](images/bump_normal_mapping/brick_normal_bump_compare.webp)
 
 <div class="twentytwenty-container">
-    <img src="images/bump_normal_mapping/brick_flat.png" alt="no map" class="img-responsive">
-    <img src="images/bump_normal_mapping/brick_bump_map.png" alt="bump map" class="img-responsive">
+    <img src="images/bump_normal_mapping/brick_flat.webp" alt="no map" class="img-responsive">
+    <img src="images/bump_normal_mapping/brick_bump_map.webp" alt="bump map" class="img-responsive">
 </div>
 
 *Left: no map. Right: bump map. The mesh and the colour texture are the same.*
@@ -885,11 +886,11 @@ The renders must not depend on how many cores render them.
 On Euler the 4, 16, 32 and 48 core images are identical.
 
 <div style="display:flex; flex-wrap:wrap; gap:6px">
-<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-4-euler.png" alt="Euler, 4 cores" style="width:100%"><figcaption style="text-align:center">Euler, 4 cores: 3.4 min</figcaption></figure>
-<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-16-euler.png" alt="Euler, 16 cores" style="width:100%"><figcaption style="text-align:center">Euler, 16 cores: 55.5 s</figcaption></figure>
-<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-32-euler.png" alt="Euler, 32 cores" style="width:100%"><figcaption style="text-align:center">Euler, 32 cores: 32.5 s</figcaption></figure>
-<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-48-euler.png" alt="Euler, 48 cores" style="width:100%"><figcaption style="text-align:center">Euler, 48 cores: 25.9 s</figcaption></figure>
-<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-10-M4.png" alt="Apple M4, 10 cores" style="width:100%"><figcaption style="text-align:center">Apple M4, 10 cores: 1.2 min</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-4-euler.webp" alt="Euler, 4 cores" style="width:100%"><figcaption style="text-align:center">Euler, 4 cores: 3.4 min</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-16-euler.webp" alt="Euler, 16 cores" style="width:100%"><figcaption style="text-align:center">Euler, 16 cores: 55.5 s</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-32-euler.webp" alt="Euler, 32 cores" style="width:100%"><figcaption style="text-align:center">Euler, 32 cores: 32.5 s</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-48-euler.webp" alt="Euler, 48 cores" style="width:100%"><figcaption style="text-align:center">Euler, 48 cores: 25.9 s</figcaption></figure>
+<figure style="flex:1 1 30%; margin:0"><img src="images/euler_cluster/table_path_mis-10-M4.webp" alt="Apple M4, 10 cores" style="width:100%"><figcaption style="text-align:center">Apple M4, 10 cores: 1.2 min</figcaption></figure>
 </div>
 
 *`table/table_path_mis.xml` rendered with different numbers of cores, 512 spp.*
@@ -907,8 +908,8 @@ lower edge of the bust is not visible.
 ## Progression
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<a href="images/blender_modeling/roadmap.png" style="flex:1.060 1 0; min-width:0"><img src="images/blender_modeling/roadmap.png" alt="How the model changed while I worked on it, from the first subsurface test (15 November) to the final render (14 December)" style="display:block; width:100%; height:auto"></a>
-<img src="images/overview/chlopi_painted_frame.png" alt="Motivational image: a painted frame of Chłopi (2023)" style="flex:1.139 1 0; min-width:0; width:100%; height:auto">
+<a href="images/blender_modeling/roadmap.webp" style="flex:1.060 1 0; min-width:0"><img src="images/blender_modeling/roadmap.webp" alt="How the model changed while I worked on it, from the first subsurface test (15 November) to the final render (14 December)" style="display:block; width:100%; height:auto"></a>
+<img src="images/overview/chlopi_painted_frame.webp" alt="Motivational image: a painted frame of Chłopi (2023)" style="flex:1.139 1 0; min-width:0; width:100%; height:auto">
 </div>
 
 *Left: how the model changed while I worked on it. Right: the motivational image, a painted frame of the film [Chłopi (2023)](https://www.imdb.com/title/tt10651230/).*
@@ -954,14 +955,14 @@ Seen from close up, as in my portrait, this looks flat. I therefore modelled the
 First I cut the Meshy mesh into parts: the head and skin, the headscarf, the braid, the beads, the shirt and the painted hair (`model_part0` ... `model_part5`). Each part becomes its own
 object, so it can be exported and shaded separately. The new hair and eyebrow curves are kept in their own collections next to the original parts.
 
-![Splitting the Meshy model in Blender: one of the parts selected (orange) and the list of parts and hair curves in the outliner.](images/blender_modeling/Model_splitting.png)
+![Splitting the Meshy model in Blender: one of the parts selected (orange) and the list of parts and hair curves in the outliner.](images/blender_modeling/Model_splitting.webp)
 
 ### Eyes
 
 The eyes of the Meshy model are painted on the face. The eyes need real depth: a white, a coloured iris and a clear cornea.
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<img src="images/blender_modeling/eye_old.png" alt="The painted eyes of the Meshy model" style="flex:2.66 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_old.webp" alt="The painted eyes of the Meshy model" style="flex:2.66 1 0; min-width:0; width:100%; height:auto">
 <img src="images/blender_modeling/eye_new_3d.png" alt="The new 3D eyes" style="flex:2.27 1 0; min-width:0; width:100%; height:auto">
 </div>
 
@@ -975,16 +976,16 @@ I modelled the eyeball following [this eye modelling tutorial](https://youtu.be/
    clear cornea at the front from the white sclera, with a soft transition (the limbus) between them. The iris texture sits under the cornea.
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<img src="images/blender_modeling/eye_modelling_1.png" alt="The eyeball mesh with the cornea bulge" style="flex:1.38 1 0; min-width:0; width:100%; height:auto">
-<img src="images/blender_modeling/eye_modelling_2.png" alt="UV unwrapping of the iris" style="flex:1.48 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling_1.webp" alt="The eyeball mesh with the cornea bulge" style="flex:1.38 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling_2.webp" alt="UV unwrapping of the iris" style="flex:1.48 1 0; min-width:0; width:100%; height:auto">
 </div>
 
 *Left: the eyeball mesh, a UV sphere with the cornea pulled forward. Right: the UV unwrap of the front of the eye (left) and the side view against a reference image (right).*
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<img src="images/blender_modeling/eye_modelling_3.png" alt="Sclera material and the cornea mask" style="flex:1.66 1 0; min-width:0; width:100%; height:auto">
-<img src="images/blender_modeling/eye_modelling_5.png" alt="The textured iris on the eyeball" style="flex:1.05 1 0; min-width:0; width:100%; height:auto">
-<img src="images/blender_modeling/eye_modelling__4.png" alt="The finished eye under an HDRI" style="flex:1.10 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling_3.webp" alt="Sclera material and the cornea mask" style="flex:1.66 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling_5.webp" alt="The textured iris on the eyeball" style="flex:1.05 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_modelling__4.webp" alt="The finished eye under an HDRI" style="flex:1.10 1 0; min-width:0; width:100%; height:auto">
 </div>
 
 *Left: the sclera with its veins and the node setup of the mask that makes the front clear. Middle: the iris texture on the eyeball. Right: the finished eye rendered under an HDRI.*
@@ -992,7 +993,7 @@ I modelled the eyeball following [this eye modelling tutorial](https://youtu.be/
 To put the eyes into the head, I removed the painted eye patches from the skin, so that the eyelids have an opening, and placed one eyeball behind each opening.
 In Nori, the eyeball is a `mix` BSDF driven by the same mask as in Blender (a glossy wet sclera and a clear dielectric cornea), and the iris is a separate textured mesh under the cornea.
 
-![The eye opening in the skin mesh (the painted eye removed) with the new eyeball behind it.](images/blender_modeling/eye_1.png)
+![The eye opening in the skin mesh (the painted eye removed) with the new eyeball behind it.](images/blender_modeling/eye_1.webp)
 
 **Caruncles.** The pink tissue in the inner corner of each eye (the caruncle) I modelled as the eye tutorial shows: a small plane in the corner of the eye, with its own
 colour texture and normal map. Towards the eye it fades out with a colour ramp on its texture coordinate, so it blends into the eyeball without a hard edge.
@@ -1010,19 +1011,19 @@ For the new eyelashes I followed [this eyelash tutorial](https://youtu.be/-jw0Hl
 4. **Material.** Principled Hair BSDF with a dark melanin colour.
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<img src="images/blender_modeling/eye_2.png" alt="Weight painting of the eyelash vertex groups" style="flex:1 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_2.webp" alt="Weight painting of the eyelash vertex groups" style="flex:1 1 0; min-width:0; width:100%; height:auto">
 </div>
 
 *Weight painting of the `upper eyelashes` vertex group on the eyelid: the lashes grow only where the weight is high (red).*
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<img src="images/blender_modeling/eye_3.png" alt="The first guide hairs of the eyelashes" style="flex:1.56 1 0; min-width:0; width:100%; height:auto">
-<img src="images/blender_modeling/eye_4.png" alt="The combed guide hairs" style="flex:1.37 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_3.webp" alt="The first guide hairs of the eyelashes" style="flex:1.56 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/eye_4.webp" alt="The combed guide hairs" style="flex:1.37 1 0; min-width:0; width:100%; height:auto">
 </div>
 
 *The guide hairs of the eyelashes (black) along the eyelid (the orange outline is the vertex group). Left: the first guides. Right: after combing them into shape.*
 
-![The finished eye in Blender: eyeball, eyelashes and eyebrow.](images/blender_modeling/eye_5.png)
+![The finished eye in Blender: eyeball, eyelashes and eyebrow.](images/blender_modeling/eye_5.webp)
 
 ### Eyebrows and hair
 
@@ -1032,8 +1033,8 @@ of curves (braid turns, centre part sweeps, hairline wisps, temples, the loose e
 For the eyebrows I used basically the same trick as for the eyelashes: I removed the eyebrows of the Meshy model (painted in the skin texture) and smoothed the surface there, and the new brows grow on top of it.
 
 <div style="display:flex; gap:8px; align-items:flex-start">
-<img src="images/blender_modeling/hair_modelling.png" alt="Combing the eyebrow curves in sculpt mode" style="flex:1.62 1 0; min-width:0; width:100%; height:auto">
-<img src="images/blender_modeling/braid_modelling_1.png" alt="Adding hair curves to the braid" style="flex:1.34 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/hair_modelling.webp" alt="Combing the eyebrow curves in sculpt mode" style="flex:1.62 1 0; min-width:0; width:100%; height:auto">
+<img src="images/blender_modeling/braid_modelling_1.webp" alt="Adding hair curves to the braid" style="flex:1.34 1 0; min-width:0; width:100%; height:auto">
 </div>
 
 *Left: combing the curves of the right eyebrow (Comb brush). Right: adding strands along the braid (Add brush).*
@@ -1181,7 +1182,7 @@ $$
 
 `sample()` returns $L_\mathrm{env}(\omega)/p(\omega)$, and `pdf()` evaluates the same formula for any direction (needed for MIS).
 
-![The HDRI with 3000 directions drawn by the importance sampling (top), and the sampling weight w(r,c) on a log scale (bottom). The samples cluster around the sun and the bright sky near it; the dark ground and the zenith (small sin θ) get few samples.](images/extensions/envmap_sampling.png)
+![The HDRI with 3000 directions drawn by the importance sampling (top), and the sampling weight w(r,c) on a log scale (bottom). The samples cluster around the sun and the bright sky near it; the dark ground and the zenith (small sin θ) get few samples.](images/extensions/envmap_sampling.webp)
 
 **Combining with BSDF sampling (MIS).** Sampling the map alone is bad for glossy and mirror-like surfaces, where the BSDF is much narrower than the light. So `path_mis` and `path_sss` use both
 strategies at every vertex and weight them with the **balance heuristic**. The environment is one of the $N_\mathrm{em}$ emitters of the scene, chosen uniformly for next event estimation, so its
@@ -1198,9 +1199,9 @@ match the distribution of the rows (left: the peak of the sun at $\theta=83^\cir
 ![Left: the density of the polar angle θ, p(r)·H/π, from the marginal table (line) against the histogram of 2M samples (dots). Right: the conditional distribution p(c | r) of the sun's row around the sun.](images/extensions/envmap_distributions.png)
 
 <div style="display:flex; gap:6px">
-<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_bsdf16.png" alt="BSDF sampling only, 16 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">BSDF sampling only (<code>path_mats</code>), 16 spp</figcaption></figure>
-<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_mis16.png" alt="Importance sampling of the map + MIS, 16 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">map importance sampling + MIS (<code>path_mis</code>), 16 spp</figcaption></figure>
-<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_ref4096.png" alt="Reference, 4096 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">reference (<code>path_mis</code>), 4096 spp</figcaption></figure>
+<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_bsdf16.webp" alt="BSDF sampling only, 16 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">BSDF sampling only (<code>path_mats</code>), 16 spp</figcaption></figure>
+<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_mis16.webp" alt="Importance sampling of the map + MIS, 16 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">map importance sampling + MIS (<code>path_mis</code>), 16 spp</figcaption></figure>
+<figure style="flex:1 1 0; min-width:0; margin:0"><img src="images/extensions/envmap_ref4096.webp" alt="Reference, 4096 spp" style="width:100%; display:block"><figcaption style="text-align:center; font-size:0.85em">reference (<code>path_mis</code>), 4096 spp</figcaption></figure>
 </div>
 
 *Three spheres (diffuse, glossy, mirror) under a sunny HDRI. With BSDF sampling only, the diffuse surfaces are full of fireflies, because the sun is rarely hit.*
@@ -1222,7 +1223,7 @@ Parameter | Meaning | Low value | High value
 
 Each parameter is a constant or a texture. glTF/Meshy maps store roughness in the green and metallic in the blue channel, so the channel of a texture can be chosen.
 
-![The parameters in Nori under a sunny HDRI (`scenes/project/principled_demo/`, 256 spp, denoised). Top: red dielectric, roughness 0 to 1. Middle: gold metal, roughness 0 to 1. Bottom: gold base colour, metallic 0 to 1.](images/extensions/principled_demo.png)
+![The parameters in Nori under a sunny HDRI (`scenes/project/principled_demo/`, 256 spp, denoised). Top: red dielectric, roughness 0 to 1. Middle: gold metal, roughness 0 to 1. Bottom: gold base colour, metallic 0 to 1.](images/extensions/principled_demo.webp)
 
 The roughness spreads the reflection of the sun until the red sphere looks matte, while its base colour stays the same. With metallic 1 the white highlight of the yellow plastic turns into a gold reflection with no matte base under it.
 
@@ -1406,7 +1407,7 @@ Nori's samplers give two random numbers per bounce, but this needs four: the lob
 
 **Parameters**, as in Blender: `roughness` ($\beta_m$), `radial_roughness` ($\beta_n$), `ior` ($\eta$), the cuticle angle `alpha`, and the colour as `melanin` (+ `melanin_redness`), `color` or `sigma_a`.
 
-![Hair swatches over an invisible rod under a sunny HDRI (`scenes/project/hair_demo/`, 900 strands each, 64 spp, denoised). Top: melanin 0.05 to 0.9, roughness 0.3. Bottom: melanin 0.2, roughness 0.1 to 0.6.](images/extensions/hair_demo.png)
+![Hair swatches over an invisible rod under a sunny HDRI (`scenes/project/hair_demo/`, 900 strands each, 64 spp, denoised). Top: melanin 0.05 to 0.9, roughness 0.3. Bottom: melanin 0.2, roughness 0.1 to 0.6.](images/extensions/hair_demo.webp)
 
 With more melanin the absorption grows and the hair goes from platinum blond to black: light hair is bright because most of its light is TT and TRT, which pass through the fibre, while dark hair keeps only the white surface reflection R. At low roughness the highlights are narrow bands (narrow $M_p$), and they widen and fade as the roughness grows.
 
@@ -1429,7 +1430,7 @@ The hair is split into five groups with slightly different colours, so that it d
 **Comparison with pbrt.** pbrt-v4 implements the same model (its `hair` material), so I rendered the same blond swatch in both: the same 900 ribbons with the same texture
 coordinates, the parameters of the blond hair of the final scene (melanin 0.09, redness 0.5, roughness 0.35, radial roughness 0.5), a light in front and one behind the hair. The highlights sit at the same places and the light from behind shines through the hair in both. pbrt is slightly brighter.
 
-![The same blond swatch in Nori (left) and pbrt-v4 (right), 256 spp, not denoised.](images/extensions/hair_nori_vs_pbrt.png)
+![The same blond swatch in Nori (left) and pbrt-v4 (right), 256 spp, not denoised.](images/extensions/hair_nori_vs_pbrt.webp)
 
 # Other extensions
 
@@ -1567,5 +1568,5 @@ var markdeepOptions = {onLoad: function() {
     $(".twentytwenty-container").twentytwenty({default_offset_pct: 0.5, move_slider_on_hover: true, placeholder: '../resources/nori.png'});
 }, tocStyle:'none'};
 </script>
-<script src="https://morgan3d.github.io/markdeep/latest/markdeep.min.js?" charset="utf-8"></script>
+<script src="../resources/markdeep.min.js" charset="utf-8"></script>
 <script>window.alreadyProcessedMarkdeep||(document.body.style.visibility="visible")</script>
