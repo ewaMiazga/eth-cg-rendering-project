@@ -19,28 +19,63 @@ Student Name: Ewa Barbara Miazga
 
 # Overview
 
-ID | Feature | Points | Code
----|---------|--------|-----
-5.1.1 | [Advanced camera effects: depth of field](#tab-depth-of-field) | 5 | `src/perspective.cpp`
-5.3 | [Images as textures](#tab-images-as-textures) | 5 | `src/imagetexture.cpp`
-5.7 | [Intel Open Image Denoise integration](#tab-intel-open-image-denoise) | 5 | `src/aov.cpp`, `BSDF::albedo`, `denoise.py`
-5.8 | [Bump mapping and normal mapping](#tab-bump-and-normal-mapping) | 5 | `src/mesh.cpp`, `src/obj.cpp`, `src/shape.cpp`
-5.19 | [Rendering using the Euler cluster](#tab-rendering-using-the-euler-cluster) | 5 | `src/main.cpp` (`-b`)
-5.20 | [Modeling meshes](#tab-modeling-meshes) | 5 | `scenes/project/SSS_face/`
-30.2.2 | [Subsurface scattering](#tab-subsurface-scattering) (photon beam diffusion) | 30 | `src/pbd.cpp`, `src/subsurface.cpp`, `src/path_sss.cpp`
-**Total** | | **60** |
+**What this is.** This is the report of my final project for the *Computer Graphics* course at ETH Zürich (autumn 2026). The goal was to
+extend [Nori](https://wjakob.github.io/nori/), a small educational path tracer written in C++, with the features needed to render a
+**realistic human portrait**, and to use it for one image on the theme of the course's rendering competition, *Beneath the Surface*.
+The image above placed **2nd** in that competition.
 
-Each feature has its own tab (click a feature name above or a tab). The **blue tabs** are the graded features of the table above, the **light teal tabs** (Overview, Composing the scene, References) are general. The **grey tabs** are
-extensions that are not graded: I implemented them to make the project look better, because I enjoyed it, to learn more, and to improve the realism of my human asset.
+## The inspiration: a film painted by hand
 
-**Extensions (not graded, grey tabs):**
+<img src="images/overview/vermeer_vs_chlopi.webp" alt="Left: Vermeer, Girl with a Pearl Earring. Right: a painted frame from the film Chłopi (2023)" style="display:block; width:100%; height:auto">
 
-Feature | What I implemented | Code
---------|--------------------|-----
-[Environment mapping](#tab-environment-mapping) | an emitter for an HDR image of the whole surroundings, importance sampled by its brightness | `src/envmap.cpp`
-[Simplified Principled BSDF](#tab-simplified-principled-bsdf) | a simplified version of Blender's Principled BSDF (diffuse base + GGX specular, metallic, roughness, texture maps) | `src/principled.cpp`
-[Hair BSDF](#tab-hair-bsdf) | the hair scattering model of Marschner et al. with the improvements of Chiang et al. (Blender's Principled Hair) | `src/hair.cpp`, `include/nori/hair.h`
-[Other extensions](#tab-other-extensions) | a mix BSDF with a mask (the eyes), a cornea that lets shadow rays through | `src/mix.cpp`, `src/dielectric.cpp`, `src/scene.cpp`, `src/path_sss.cpp`
+*Left: Johannes Vermeer, "Girl with a Pearl Earring" (c. 1665). Right: a frame of the film [Chłopi (2023)](https://www.imdb.com/title/tt10651230/).*
+
+My image is inspired by the film *Chłopi* (*The Peasants*, 2023), based on the Nobel Prize-winning novel by Władysław Reymont. The film was first shot
+with actors, and then more than 100 painters repainted almost all of its **40,000 frames by hand in oil**, inspired by Polish painters of the
+Young Poland period and by works like Vermeer's *Girl with a Pearl Earring*.
+
+<div style="float:right; width:38%; margin:0.2em 0 0.8em 1.4em; font-size:0.85em; line-height:1.35">
+<img src="images/overview/painter_at_easel.webp" alt="A painter next to her canvas, with the live-action frame on the monitor behind" style="display:block; width:100%; height:auto">
+<div style="margin-top:0.35em; font-style:italic">A painter repainting a live-action frame of the film.</div>
+</div>
+
+The film follows **Jagna**, a young woman in a 19th-century Polish village who is expected to marry a rich, much older farmer, while she
+dreams of choosing her own life. *Beneath the Surface* has three meanings in my image:
+
+* **the story**: beneath the obedient bride the village sees, there is a girl who wants something else;
+* **the film**: beneath every painting, there is a real film frame;
+* **the light**: in skin, light goes beneath the surface, scatters and comes out somewhere else. This *subsurface scattering* is what makes a
+  face look alive, and it is the main feature of this project.
+
+<br style="clear:both">
+
+## How the image was made
+
+1. **The model.** I generated a bust of Jagna from the film frame with an AI tool (Meshy), then rebuilt everything a close-up needs in Blender:
+   eyes with a cornea and an iris, eyelashes, eyebrows and 60,000 hair strands, and new skin textures.
+2. **The room.** Around her I built a 19th-century cottage interior: the wedding costume, a holy picture, paper cut-outs, a coral necklace,
+   a clock in a mirror, and a winter sky outside the window (see *Composing the scene*).
+3. **The renderer.** I implemented the features below in Nori, each with its own validation, for example against pbrt-v4 and Mitsuba.
+4. **The render.** The final image was rendered on ETH's Euler cluster and denoised.
+
+## What I implemented
+
+Feature | What it adds to the image
+--------|--------------------------
+[Subsurface scattering](#tab-subsurface-scattering) | light that travels inside the skin and lips, using *photon beam diffusion*: soft, warm, living skin instead of a plastic surface
+[Hair BSDF](#tab-hair-bsdf) | how light reflects off and travels through each hair fibre (Marschner, d'Eon, Chiang): the shine and glow of the blond braids
+[Simplified Principled BSDF](#tab-simplified-principled-bsdf) | one material for everything else: matte fabric, glossy coral beads, gilded metal
+[Images as textures](#tab-images-as-textures) | colour, roughness and other material parameters read from images: freckles, redness, painted fabrics
+[Bump and normal mapping](#tab-bump-and-normal-mapping) | fine relief without extra geometry: skin pores, the weave of the headscarf
+[Depth of field](#tab-depth-of-field) | a thin-lens camera that keeps her eyes sharp and softens the room
+[Environment mapping](#tab-environment-mapping) | a real HDR sky that lights the room through the window
+[Intel Open Image Denoise](#tab-intel-open-image-denoise) | removes the remaining noise while keeping the details
+[Rendering on the Euler cluster](#tab-rendering-using-the-euler-cluster) | the final high-quality render, too slow for a laptop
+[Modeling meshes](#tab-modeling-meshes) | the eyes, lashes, brows and hair modelled in Blender
+[Other extensions](#tab-other-extensions) | a cornea that lets light reach the iris, and a material mask for the eyes
+
+**How to read this report.** Every feature has its own tab with the theory, the implementation, the validation and comparison images. Click
+a feature name above or a tab at the top. The source code itself is not public, as it builds on the course framework.
 
 # Composing the scene
 
